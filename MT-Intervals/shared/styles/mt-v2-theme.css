@@ -1,0 +1,102 @@
+/* 音程理论基础 V2：外观层（2026-12-01）
+   沿用音程听力训练 V2.1 的视觉（ET-Intervals-V2/shared/construction.css）：白底蓝灰主色、系统字体、站点条、页脚、按钮。
+   只改颜色、字体、按钮和页眉页脚的样子；不改布局、尺寸、居中 / 置顶规则、演示区和步骤程序（规范第 15 节照旧）。
+   演示区保持白色纸面（谱面上的音符配色按浅色纸面设计）。
+   只在 html[data-mt-v2] 的页面生效：原版 MT 课程与和弦记号课程不受影响。 */
+
+html[data-mt-v2] {
+  --site-accent: #365675;
+  --site-on-accent: #ffffff;
+  --primary: #365675;
+  --primary-color: #365675;
+  --primary-hover: #26354b;
+  --accent: #365675;
+  --site-tint: #eaf1f8;
+  --site-tint-text: #26354b;
+  --site-focus: #365675;
+  /* 升降号：系统字体没有 ♯ ♭ 时先用符号字体，不落到中文字体的全角版本（与听力课 V2.1 相同） */
+  --site-font: system-ui, -apple-system, "Apple Symbols", "Segoe UI Symbol", "Noto Music", "DejaVu Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  touch-action: manipulation;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-mt-v2] {
+    --site-accent: #8fb3d6;
+    --site-on-accent: #12161c;
+    --primary: #8fb3d6;
+    --primary-color: #8fb3d6;
+    --primary-hover: #b7cfe6;
+    --accent: #8fb3d6;
+    --site-tint: #1f2c3f;
+    --site-tint-text: #dce7f3;
+    --site-focus: #8fb3d6;
+  }
+}
+html[data-mt-v2] body { font-family: var(--site-font); }
+
+/* ---------- 站点条（页眉左侧）：Logo + 课程名 · 第几课；右侧的进度 / 小节目录按钮照旧 ---------- */
+html[data-mt-v2] .topbar-brand { display: inline-flex; align-items: center; gap: 10px; letter-spacing: 0; font-size: .8125rem; color: var(--muted); }
+html[data-mt-v2] .brand-mark, html[data-mt-v2] .brand-mark img { display: block; width: 13px; height: 13px; flex: none; }
+html[data-mt-v2] .footer { color: var(--muted); font-size: .75rem; opacity: .8; }
+
+/* ---------- 按钮：主按钮实心蓝灰，次要按钮浅蓝底，幽灵按钮细边框 ---------- */
+html[data-mt-v2] .primary { background: var(--site-accent); color: var(--site-on-accent); border: 0; }
+html[data-mt-v2] .primary:hover { background: var(--primary-hover); }
+html[data-mt-v2] .secondary { background: var(--site-tint); color: var(--site-tint-text); border: 0; }
+html[data-mt-v2] .secondary:hover { background: color-mix(in srgb, var(--site-tint) 80%, var(--site-accent)); }
+html[data-mt-v2] .ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+html[data-mt-v2] :is(.primary, .secondary, .ghost) { min-height: 44px; font-weight: 500; }
+
+/* ---------- 演示区：白色纸面不变，只换成听力课的细边框 ---------- */
+html[data-mt-v2] .lesson-board { border-color: var(--border); }
+
+/* ---------- 课程首页与完成页：居中卡片（新交互 1） ---------- */
+html[data-mt-v2] :is(.hero, .lesson-complete) { text-align: center; }
+html[data-mt-v2] :is(.hero, .lesson-complete) .home-actions { max-width: 22rem; margin-inline: auto; }
+html[data-mt-v2] .hero .theory-note { max-width: 30rem; margin-inline: auto; }
+html[data-mt-v2] .lesson-complete .lead { max-width: 30rem; margin-inline: auto; }
+html[data-mt-v2] .lesson-complete .quiz-report { text-align: left; max-width: 30rem; margin-inline: auto; }
+html[data-mt-v2] .lesson-complete .completion-mark { display: grid; place-items: center; width: 56px; height: 56px; margin: 4px auto 14px; border-radius: 50%; background: var(--site-tint); color: var(--site-accent); font-size: 28px; font-weight: 600; }
+
+/* ---------- 课后练习（data-practice）：成绩卡式结果页（新交互 2，只改样式，题库与计分不变） ---------- */
+html[data-mt-v2][data-practice] #resultScreen:not(.hidden) { display: flex; flex-direction: column; }
+html[data-mt-v2][data-practice] #resultScreen .result-title { order: 0; text-align: center; }
+html[data-mt-v2][data-practice] #resultScreen .result-stats-grid { order: 1; }
+html[data-mt-v2][data-practice] #resultScreen #resultQuestionNavWrapper { order: 2; }
+html[data-mt-v2][data-practice] #resultScreen #moduleBreakdownWrap { order: 3; }
+html[data-mt-v2][data-practice] #resultScreen .result-actions { order: 4; }
+html[data-mt-v2][data-practice] #resultScreen .detail-list-wrapper:not(#moduleBreakdownWrap) { order: 5; }
+html[data-mt-v2][data-practice] .stat-card:first-child .stat-value { font-size: 2.25rem; color: var(--site-accent); }
+html[data-mt-v2][data-practice] .question-nav-btn.needs-review { background: var(--site-error-bg); border-color: var(--site-error-border); color: var(--site-error); }
+html[data-mt-v2][data-practice] .app-footer { opacity: .8; font-size: .75rem; }
+html[data-mt-v2][data-practice] .header-title-right[hidden] { display: none; }
+/* 成绩卡：正确率单独一行放大，用时和一次答对并排在下面 */
+html[data-mt-v2][data-practice] .result-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-mt-v2][data-practice] .stat-card:first-child { grid-column: 1 / -1; padding: 18px 12px; }
+html[data-mt-v2][data-practice] .stat-card:first-child .stat-value { font-size: 2.5rem; line-height: 1.2; }
+html[data-mt-v2][data-practice] .stat-card { background: var(--site-soft); }
+html[data-mt-v2][data-practice] .result-actions { flex-wrap: wrap; }
+html[data-mt-v2][data-practice] .result-actions > * { flex: 1 1 100%; }
+html[data-mt-v2][data-practice] .progress-bar { background: var(--site-accent); }
+html[data-mt-v2][data-practice] #resultScreen .detail-list-wrapper:not(#moduleBreakdownWrap) { margin-top: 24px; }
+html[data-mt-v2] .lesson-complete .lead { text-align: center; }
+
+/* 页眉进度条：与听力课 V2.1 的进度格同一套颜色；分段与圆头由 mt-v2-progress.js 的遮罩画出 */
+html[data-mt-v2][data-theory-lesson] .progress-wrap { background-color: #d6dfe9; border-radius: 0; }
+html[data-mt-v2][data-theory-lesson] .progress-tick { display: none; }
+@media (prefers-color-scheme: dark) {
+  html[data-mt-v2][data-theory-lesson] .progress-wrap { background-color: #2f3a48; }
+}
+
+/* 演示区按钮（谱表下方的功能区）：换成 V2 的蓝灰色 */
+html[data-mt-v2] .board-controls button { border-color: color-mix(in srgb, #365675 30%, transparent); background: #eaf1f8; color: #26354b; }
+html[data-mt-v2] .board-controls button[aria-pressed="true"] { background: #365675; border-color: #365675; color: #fff; }
+html[data-mt-v2] .board-controls .name-short { color: #365675; }
+/* 竖屏：按钮收紧，6 个以内排成一行，不超出演示区 */
+@media (orientation: portrait) {
+  html[data-mt-v2] .board-controls { gap: 6px; }
+  html[data-mt-v2] .board-controls button { min-width: 40px; min-height: 36px; padding: 2px 8px; font-size: 13px; }
+}
+
+/* 课后练习的题目导航与选项按钮：2026-12-02 起写在共享样式 shared/styles/practice-base.css（全站练习页共用），颜色跟随 --primary-color */
+/* 题型标签：换成 V2 蓝灰色 */
+html[data-mt-v2][data-practice] .type-badge:not(.multiple) { background: var(--site-tint); color: var(--site-tint-text); }
