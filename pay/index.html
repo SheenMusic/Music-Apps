@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-visual="site" data-public-visual>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/logo/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:image" content="https://sheenyang.com/assets/logo/share-card.png">
+  <meta name="robots" content="noindex, nofollow">
+  <title>给老师付费 · Sheen Yang</title>
+  <link rel="stylesheet" href="/assets/site-visual.css">
+  <link rel="stylesheet" href="/scores/scores.css">
+  <link rel="stylesheet" href="/assets/site-navigation.css">
+  <link rel="stylesheet" href="/assets/site-glass.css?v=20261214c">
+  <link rel="stylesheet" href="./pay.css?v=20261217a">
+  <script src="/scores/order-sheet.js" defer></script>
+  <script src="./pay.js?v=20261214e" defer></script>
+</head>
+<body>
+<header class="topbar" data-site-navigation>
+  <div class="shell topbar-inner">
+    <a class="brand" href="/"><picture class="brand-mark"><source srcset="/assets/logo/sheen-logo-white.svg" media="(prefers-color-scheme: dark)"><img src="/assets/logo/sheen-logo.svg" alt="" width="30" height="30"></picture>Sheen Yang</a>
+  </div>
+</header>
+<main class="shell pay-main" id="payMain">
+  <h1 class="public-title">给老师付费</h1>
+  <p class="pay-lead">选择付费项目</p>
+  <!-- 价格与 /courses/private-lessons/ 一致，改价时一起改。 -->
+  <section class="pay-card pay-list" aria-label="付费项目">
+    <button type="button" class="pay-item" data-item="单次 30 分钟" data-amount="260"><span>单次 30 分钟</span><strong>¥260</strong></button>
+    <button type="button" class="pay-item" data-item="单次 60 分钟" data-amount="420"><span>单次 60 分钟</span><strong>¥420</strong></button>
+    <button type="button" class="pay-item" data-item="单次 120 分钟" data-amount="800"><span>单次 120 分钟</span><strong>¥800</strong></button>
+    <button type="button" class="pay-item" data-item="课时包 5 小时" data-amount="1890"><span>课时包 5 小时</span><strong>¥1,890</strong></button>
+    <button type="button" class="pay-item" data-item="课时包 10 小时" data-amount="3570"><span>课时包 10 小时</span><strong>¥3,570</strong></button>
+    <button type="button" class="pay-item" data-item="超时费" data-detail="minutesLayer"><span>超时费</span><strong>¥7 / 分钟</strong></button>
+    <button type="button" class="pay-item" data-item="其他" data-detail="noteLayer"><span>其他</span><strong>按约定金额</strong></button>
+  </section>
+</main>
+
+<!-- Each layer blurs everything beneath it; pay.js opens them one on top of another. -->
+<div class="pay-layer" id="minutesLayer" role="dialog" aria-modal="true" aria-labelledby="minutesHeading" hidden>
+  <form class="pay-card pay-panel" tabindex="-1" novalidate>
+    <div class="pay-bar"><button type="button" class="pay-back" aria-label="返回">‹</button><h2 id="minutesHeading">超时费</h2></div>
+    <p class="pay-note">超时了多少分钟？（¥7 / 分钟）</p>
+    <div class="pay-chips"><button type="button" data-minutes="5">5</button><button type="button" data-minutes="10">10</button><button type="button" data-minutes="15">15</button><button type="button" data-minutes="20">20</button><button type="button" data-minutes="30">30</button><button type="button" data-minutes="45">45</button></div>
+    <label class="pay-field"><input id="payMinutes" type="number" inputmode="numeric" min="1" max="999" step="1" autocomplete="off" placeholder="其他分钟数"><span>分钟</span></label>
+    <button class="button primary pay-next" type="submit" disabled>下一步</button>
+  </form>
+</div>
+<div class="pay-layer" id="noteLayer" role="dialog" aria-modal="true" aria-labelledby="noteHeading" hidden>
+  <form class="pay-card pay-panel" tabindex="-1" novalidate>
+    <div class="pay-bar"><button type="button" class="pay-back" aria-label="返回">‹</button><h2 id="noteHeading">其他</h2></div>
+    <p class="pay-note">请注明付费类型</p>
+    <label class="pay-field"><input id="payNote" type="text" maxlength="40" autocomplete="off" aria-label="付费类型" placeholder="是什么费用"></label>
+    <button class="button primary pay-next" type="submit" disabled>下一步</button>
+  </form>
+</div>
+<div class="pay-layer" id="methodLayer" role="dialog" aria-modal="true" aria-labelledby="methodHeading" hidden>
+  <div class="pay-card pay-panel" tabindex="-1">
+    <div class="pay-bar"><button type="button" class="pay-back" aria-label="返回">‹</button><h2 id="methodHeading">选择支付方式</h2></div>
+    <p class="pay-summary"><span data-show="item"></span><strong data-show="amount"></strong></p>
+    <div class="pay-methods">
+      <a id="payAlipay" href="https://qr.alipay.com/fkx13921kb0l57ujqpulsb8">支付宝</a>
+      <button id="payWechat" type="button">微信</button>
+    </div>
+  </div>
+</div>
+<div class="pay-layer" id="qrLayer" role="dialog" aria-modal="true" aria-labelledby="qrHeading" hidden>
+  <div class="pay-card pay-panel" tabindex="-1">
+    <div class="pay-bar"><button type="button" class="pay-back" aria-label="返回">‹</button><h2 id="qrHeading"></h2></div>
+    <p class="pay-summary"><span data-show="item"></span><strong data-show="amount"></strong></p>
+    <div class="pay-qr" id="payQrFrame"><img id="payQr" width="240" height="240" alt=""></div>
+    <p class="pay-note" id="payHint"></p>
+    <a class="button primary pay-next" id="payAction" hidden></a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>和弦泡泡｜和弦记号用法</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/logo/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="和弦泡泡">
+<meta property="og:description" content="看记号，弹和弦，打泡泡。">
+<meta property="og:image" content="https://sheenyang.com/assets/logo/share-card.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1030">
+<link rel="stylesheet" href="game.css?v=20261217a">
+</head>
+<!-- data-audio：钢琴采样所在的文件夹（全站共用） -->
+<body data-audio="../../audio_pn/">
+<div class="game" id="game">
+  <header class="hud">
+    <span class="hud-item"><b id="score">0</b><small>分</small></span>
+    <span class="hud-item" id="waveText">第 1 关</span>
+    <span class="hud-item" id="pairText" title="场上还藏着几组同音的泡泡">同音 0 组</span>
+    <span class="hud-item" id="timeText" aria-label="剩余时间">0 秒</span>
+    <button class="icon-btn" id="pause" type="button" aria-label="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  </header>
+
+  <main class="field" id="field">
+    <canvas id="sky" aria-label="泡泡区"></canvas>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="combo" id="combo" hidden><b></b><span class="pips"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="cannon-row">
+      <button class="side-btn" id="clear" type="button">清空</button>
+      <button class="fire" id="fire" type="button">发射</button>
+      <span class="picked" id="picked">已选 0 音</span>
+    </div>
+  </main>
+
+  <div class="keys" id="keys" role="group" aria-label="钢琴键盘"></div>
+
+  <section class="panel" id="start" aria-labelledby="title">
+    <div class="panel-in">
+      <div class="logo-bubble"><img class="logo" src="/assets/logo/sheen-logo-white.svg" alt="Sheen Yang" width="54" height="54"></div>
+      <h1 id="title">和弦泡泡</h1>
+      <p class="rule">在琴键上选出和弦音，按「发射」。可以省略的音，选不选都算对；找到记号不同、音相同的泡泡，一炮打掉，天花板会抬上去。<br><b>只看用了哪些音，不区分原位和转位。</b></p>
+      <fieldset><legend>玩法</legend><div class="seg two" id="modes"></div><p class="best left" id="modeNote"></p></fieldset>
+      <fieldset id="typeBox"><legend>练哪些和弦</legend><div class="chips" id="types"></div></fieldset>
+      <fieldset><legend>下压速度</legend><div class="seg" id="speeds"></div></fieldset>
+      <p class="warn" id="warn" role="alert"></p>
+      <button class="go" id="go" type="button">开始</button>
+      <button class="text-btn" id="goOn" type="button" hidden></button>
+      <p class="best" id="best"></p>
+      <p class="credit">程序设计与开发：Sheen 杨鑫<br>© 2026 Sheen 杨鑫 版权所有<br>钢琴采样：Salamander Grand Piano · Alexander Holm · CC BY 3.0<br>iPhone 没有声音时，请关闭静音模式</p>
+    </div>
+  </section>
+
+  <section class="panel" id="paused" aria-label="已暂停" hidden>
+    <div class="panel-in">
+      <h2>已暂停</h2>
+      <button class="go" id="resume" type="button">继续</button>
+      <button class="text-btn" id="quit" type="button">回到设置</button>
+    </div>
+  </section>
+
+  <section class="panel" id="over" aria-labelledby="overTitle" hidden>
+    <div class="panel-in">
+      <h2 id="overTitle">泡泡过线了</h2>
+      <p class="final"><b id="finalScore">0</b> 分</p>
+      <p class="best" id="finalInfo"></p>
+      <div id="foundBox" hidden><h3>这局找到的同音和弦</h3><ul class="found" id="found"></ul></div>
+      <h3>没打掉的和弦</h3>
+      <ul class="review" id="review"></ul>
+      <p class="best">灰色的音可以省略</p>
+      <button class="go" id="again" type="button">再来一局</button>
+      <button class="text-btn" id="againOn" type="button" hidden></button>
+      <button class="text-btn" id="settings" type="button">回到设置</button>
+    </div>
+  </section>
+</div>
+<script src="chords.js?v=20261217a"></script>
+<script src="game.js?v=20261217a"></script>
+</body>
+</html>

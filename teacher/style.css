@@ -1,0 +1,63 @@
+/* Teacher home: students first, then course links. Glass cards from /assets/site-glass.css. */
+*{box-sizing:border-box}
+body{margin:0;font:400 15px/1.8 var(--site-font)}
+.teacher-dashboard{width:min(calc(100% - 32px),760px);margin-inline:auto;padding:40px 0 64px}
+.teacher-dashboard h1{margin:0;line-height:1.3}
+.teacher-section{margin-top:32px;scroll-margin-top:80px}
+.teacher-section .public-section{margin:0}
+.section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.teacher-section>.public-section{margin-bottom:14px}
+.section-note{margin:12px 4px;font-size:13px;color:var(--site-muted)}
+.teacher-dashboard [hidden]{display:none}
+
+/* Filter: one pressed segment; the number is how many students it shows. */
+.segmented{display:inline-flex;padding:3px;border-radius:999px;background:var(--site-soft)}
+.segmented button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--site-muted);font:500 14px/1 var(--site-font);cursor:pointer}
+.segmented button[aria-pressed="true"]{background:var(--site-panel);color:var(--site-text);box-shadow:0 1px 4px rgb(0 0 0 / 10%)}
+.segment-count{font-size:12px;font-variant-numeric:tabular-nums;opacity:.7}
+
+/* Student list: the whole row is the link, like the list on /pay/. */
+.student-list{margin:0;padding:0;list-style:none;overflow:hidden}
+.student-row+.student-row{border-top:1px solid var(--glass-line)}
+.student-row a{position:relative;display:grid;gap:2px;min-height:64px;padding:12px 44px 12px 22px;color:inherit;text-decoration:none;transition:background .2s}
+.student-row a::after{content:"›";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1;color:var(--site-muted)}
+.student-row a:hover{background:var(--glass-line)}
+.student-row a:active{background:var(--glass-press)}
+.student-row a:focus-visible{outline:2px solid var(--site-focus);outline-offset:-2px}
+.student-top{display:flex;align-items:center;gap:10px}
+.student-name{font-size:16px;font-weight:500}
+.student-meta{font-size:13px;line-height:1.6;color:var(--site-muted)}
+.student-meta:empty{display:none}
+
+/* Course groups: one card, one row per course; versions of a course sit inside the same row. */
+.course-groups{padding:0 22px}
+.resource-group+.resource-group{border-top:1px solid var(--glass-line)}
+.resource-group>summary{display:flex;align-items:center;gap:var(--site-disclosure-gap);min-height:56px;padding:12px 0;cursor:pointer;font-size:16px;font-weight:500;line-height:1.5}
+.resource-group>summary>span:first-of-type{flex:1}
+.group-meta{font-size:13px;font-weight:400;color:var(--site-muted)}
+.resource-group>summary:hover{color:var(--site-accent)}
+.resource-group>.resource-list{padding:0 0 12px}
+.version-label{margin:10px 0 0;font-size:13px;font-weight:500;color:var(--site-muted)}
+.teacher-dashboard .resource-list a.training-link{min-height:44px;padding:8px 10px;margin:2px 3px;border:0;border-radius:0;background:none;text-decoration-line:underline;text-decoration-style:dashed;text-decoration-thickness:1px;text-underline-offset:5px}
+.teacher-dashboard .resource-list a.training-link:hover{background:none;text-decoration-style:solid}
+.supplementary-access{margin-top:16px}
+.supplementary-access h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--site-muted)}
+
+.teacher-footer{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:32px;font-size:14px}
+.teacher-footer :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--site-muted);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.teacher-footer :is(a,button):hover{color:var(--site-text)}
+@media(max-width:599px){
+  .student-row a{padding-left:18px}
+  .course-groups{padding:0 18px}
+}
+
+/* Password screen (roster-lock.js): the page and its menu stay hidden until unlocked. */
+.teacher-locked :is(.teacher-dashboard,.menu-button,.menu-panel){display:none}
+.teacher-lock{width:min(calc(100% - 40px),360px);margin-inline:auto;padding:18vh 0 64px}
+.teacher-lock h1{margin:0 0 28px;line-height:1.3}
+.teacher-lock label{display:block;margin-bottom:8px;font-size:13px;color:var(--site-muted)}
+.teacher-lock input{width:100%;min-height:48px;padding:0 16px;border:1px solid var(--site-border);border-radius:14px;background:var(--site-bg);color:var(--site-text);font:inherit;font-size:16px}
+.teacher-lock .button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
+.teacher-lock .button:disabled{opacity:.5}
+.teacher-lock [hidden]{display:none}
+.teacher-lock p{min-height:1.8em;margin:16px 0 0;font-size:13px;color:var(--site-muted)}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" data-visual="site" data-public-visual>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/logo/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:image" content="https://sheenyang.com/assets/logo/share-card.png">
+  <meta name="robots" content="noindex, nofollow">
+  <title>教师主页 · Sheen Yang</title>
+  <link rel="stylesheet" href="/assets/site-visual.css?v=20261217a">
+  <link rel="stylesheet" href="/assets/site-navigation.css">
+  <link rel="stylesheet" href="/assets/site-glass.css?v=20261214c">
+  <link rel="stylesheet" href="./style.css?v=20261217a">
+  <link rel="stylesheet" href="/learning-resources/resource-links.css">
+  <script src="/learning-resources/course-catalog.js" defer></script>
+  <script src="/learning-resources/resource-links.js" defer></script>
+  <script src="/learning-resources/interval-theory.js" defer></script>
+  <script src="/students/shared/dashboard-logic.js" defer></script>
+  <script src="./roster-lock.js?v=20261217a" defer></script>
+  <script src="./script.js?v=20261217a" defer></script>
+  <script src="/assets/site-navigation.js" defer></script>
+</head>
+<body class="teacher-locked">
+<header class="topbar" data-site-navigation>
+  <div class="topbar-inner">
+    <a class="brand" href="/"><picture class="brand-mark"><source srcset="/assets/logo/sheen-logo-white.svg" media="(prefers-color-scheme: dark)"><img src="/assets/logo/sheen-logo.svg" alt="" width="30" height="30"></picture>Sheen Yang</a>
+    <button class="menu-button" id="menuButton" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="menuPanel"><span class="menu-icon" aria-hidden="true"><span></span></span></button>
+  </div>
+</header>
+<div class="menu-panel teacher-menu" id="menuPanel" data-site-navigation aria-label="教师课程导航" aria-hidden="true" inert>
+  <div class="menu-inner"><nav class="menu-links" aria-label="教师课程导航">
+    <a href="#studentsHeading">学员</a>
+    <a href="#catalogHeading">课程资源</a>
+    <a href="/pay/">给老师付费</a>
+    <a href="/tools/keyboard/" target="_blank" rel="noopener noreferrer">虚拟键盘</a>
+  </nav></div>
+</div>
+<section class="teacher-lock" id="teacherLock" aria-labelledby="teacherLockHeading">
+  <h1 class="public-title" id="teacherLockHeading">教师页</h1>
+  <form id="teacherLockForm" hidden>
+    <input type="text" name="username" value="teacher" autocomplete="username" hidden>
+    <label for="teacherPassword">密码</label>
+    <input id="teacherPassword" type="password" autocomplete="current-password" required aria-describedby="teacherLockMessage">
+    <button class="button primary" type="submit">打开</button>
+  </form>
+  <p id="teacherLockMessage" role="status" aria-live="polite"></p>
+  <noscript><p>请启用 JavaScript 以打开教师页。</p></noscript>
+</section>
+<main class="teacher-dashboard">
+  <h1 class="public-title">教师主页</h1>
+  <!-- Students first: one tap opens a student page. The filter is remembered on this device. -->
+  <section class="teacher-section" aria-labelledby="studentsHeading">
+    <div class="section-head">
+      <h2 class="public-section" id="studentsHeading">学员</h2>
+      <div class="segmented" role="group" aria-label="筛选学员" id="studentFilter">
+        <button type="button" data-filter="current" aria-pressed="true">在读</button>
+        <button type="button" data-filter="ended" aria-pressed="false">已结束</button>
+        <button type="button" data-filter="all" aria-pressed="false">全部</button>
+      </div>
+    </div>
+    <ul class="student-list glass" id="studentLinks"></ul>
+    <p class="section-note" id="studentEmpty" hidden>没有符合的学员</p>
+  </section>
+  <!-- Lesson links only; each course opens on tap. Two versions of a course share one group. -->
+  <section class="teacher-section" aria-labelledby="catalogHeading">
+    <h2 class="public-section" id="catalogHeading">课程资源</h2>
+    <div class="course-groups glass">
+      <details class="resource-group" data-course="interval-theory"><summary><span>音程理论基础</span><span class="group-meta"></span></summary>
+        <h3 class="version-label">原版 · 学员链接</h3><ul class="resource-list" id="teacherTheory"></ul>
+        <section class="supplementary-access"><h3>补充训练</h3><ul class="resource-list" id="teacherTheorySupplementary"></ul></section>
+        <h3 class="version-label">V2</h3><ul class="resource-list" id="teacherTheoryV2"></ul></details>
+      <details class="resource-group" data-course="interval-ear-training"><summary><span>音程听力训练</span><span class="group-meta"></span></summary>
+        <h3 class="version-label">原版 · 学员链接</h3><ul class="resource-list" id="teacherLessons"></ul>
+        <section class="supplementary-access"><h3>补充训练</h3><ul class="resource-list" id="teacherSupplementary"></ul></section>
+        <h3 class="version-label">V2.1</h3><ul class="resource-list" id="teacherLessonsV2"></ul>
+        <section class="supplementary-access"><h3>V2.1 补充训练</h3><ul class="resource-list" id="teacherSupplementaryV2"></ul></section></details>
+      <details class="resource-group" data-course="chord-theory"><summary><span>和弦记号用法</span><span class="group-meta"></span></summary><ul class="resource-list" id="teacherChord"></ul><section class="supplementary-access"><h3>课程术语表</h3><ul class="resource-list"><li class="resource-row supplementary-row"><a class="training-link" href="/MT-Chord/glossary/" target="_blank" rel="noopener noreferrer" aria-label="和弦记号课程术语表，在新标签页打开">术语表 ↗</a></li></ul></section><section class="supplementary-access"><h3>巩固游戏</h3><ul class="resource-list"><li class="resource-row supplementary-row"><a class="training-link" href="/MT-Chord/chord-bubble/" target="_blank" rel="noopener noreferrer" aria-label="和弦泡泡游戏，在新标签页打开">和弦泡泡 ↗</a></li></ul></section></details>
+      <details class="resource-group" data-course="scales-modes"><summary><span>调式与音阶</span><span class="group-meta">建设中</span></summary><ul class="resource-list" id="teacherScales"></ul></details>
+    </div>
+  </section>
+  <p class="teacher-footer"><a href="/pay/" target="_blank" rel="noopener noreferrer">给老师付费 ↗</a><button id="teacherRelock" type="button">在这台设备上锁定</button></p>
+</main>
+</body>
+</html>
