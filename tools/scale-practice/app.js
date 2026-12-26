@@ -80,12 +80,20 @@
   // 滑块：白色的那一块滑到选中的按钮下面
   function thumbs() {
     for (const seg of document.querySelectorAll('.seg')) {
+      if (seg.style.getPropertyValue('--w')) seg.classList.add('placed');
       const on = seg.querySelector('[aria-pressed=true]');
       if (!on?.offsetWidth) continue;
       seg.style.setProperty('--x', on.offsetLeft + 'px'); seg.style.setProperty('--w', on.offsetWidth + 'px');
     }
   }
   const both = () => set.hands === 'p' || set.hands === 'c', lastHands = {one: 'r', two: 'p'};      // 单手、双手各自上次选的
+  // 教师模式：网址点一下就打开，看到的和学生一样
+  function drawLink() {
+    if (!teacher) return;
+    const url = combos().length ? assignment() : '';
+    $('link').textContent = url.replace(/^https?:\/\//, '') || '请选主音';
+    if (url) $('link').href = url; else $('link').removeAttribute('href');
+  }
   function drawSetup() {
     const focus = document.activeElement?.closest?.('[data-set], #mode'), index = focus ? [...focus.querySelectorAll('button')].indexOf(document.activeElement) : -1;
     const box = name => document.querySelector(`[data-set=${name}]`), row = (name, on) => { box(name).closest('.row').hidden = !on; };
@@ -128,15 +136,12 @@
     $('startCheck').hidden = teacher || total < 2 && !(locked && set.goal === 'check');
     $('link').hidden = $('copy').hidden = $('note').hidden = !teacher;
     $('midi').classList.toggle('off', teacher); showMidi();
-    if (teacher) {                       // 网址点一下就打开，看到的和学生一样
-      const url = total ? assignment() : '';
-      $('link').textContent = url.replace(/^https?:\/\//, '') || '请选主音';
-      if (url) $('link').href = url; else $('link').removeAttribute('href');
-    }
+    drawLink();
     if (focus && index >= 0) focus.querySelectorAll('button')[index]?.focus();
     thumbs();
   }
-  const setBpm = v => { if (v >= 30 && v <= 200) set.bpm = Math.round(v); store(); drawSetup(); };
+  // 只改数字，不重画按钮：输完速度直接去点别的按钮时，那一下才不会落空
+  const setBpm = v => { if (v >= 30 && v <= 200) set.bpm = Math.round(v); store(); $('bpm').value = set.bpm; drawLink(); };
   $('bpm').addEventListener('change', e => setBpm(Number(e.target.value)));
   $('slower').addEventListener('click', () => setBpm(Math.max(30, set.bpm - 5)));
   $('faster').addEventListener('click', () => setBpm(Math.min(200, set.bpm + 5)));

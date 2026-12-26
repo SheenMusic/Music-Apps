@@ -41,7 +41,7 @@
   const paceText = () => free() ? '自由速度' : `每个和弦${BEATS[set.per]}`;
   const namesText = () => C.inCircle(set.keys).map(pc => C.pretty(C.tonicName(set.mode, pc))).join(' ');
   const countText = () => set.keys.length === 1 ? C.title(set.mode, set.keys[0]) : `${set.keys.length} 个${CHOICES.mode[set.mode]}`;
-  const goalText = () => byRound() ? '按五度循环圈一口气弹完，全部弹对' : `${set.keys.length > 1 ? '每个调' : ''}连对 ${set.times} 遍`;
+  const goalText = () => byRound() ? '一口气弹完，全部弹对' : `${set.keys.length > 1 ? '每个调' : ''}连对 ${set.times} 遍`;
   function chip(label, on, act, full = label) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', on);
@@ -52,11 +52,19 @@
   // 滑块：白色的那一块滑到选中的按钮下面
   function thumbs() {
     for (const seg of document.querySelectorAll('.seg')) {
+      if (seg.style.getPropertyValue('--w')) seg.classList.add('placed');
       const on = seg.querySelector('[aria-pressed=true]');
       if (on?.offsetWidth) { seg.style.setProperty('--x', on.offsetLeft + 'px'); seg.style.setProperty('--w', on.offsetWidth + 'px'); }
     }
   }
   const UNIT = {start: v => v === 'r' ? '全部用原位' : `从${CHOICES.start[v]}开始`, per: v => `每个和弦${BEATS[v]}`, times: v => `连对 ${v} 遍`};
+  // 教师模式：网址点一下就打开，看到的和学生一样
+  function drawLink() {
+    if (!teacher) return;
+    const url = set.keys.length ? assignment() : '';
+    $('link').textContent = url.replace(/^https?:\/\//, '') || '请选调';
+    if (url) $('link').href = url; else $('link').removeAttribute('href');
+  }
   function drawSetup() {
     const focus = document.activeElement?.closest?.('[data-set], #mode'), index = focus ? [...focus.querySelectorAll('button')].indexOf(document.activeElement) : -1;
     const box = name => document.querySelector(`[data-set=${name}]`), total = set.keys.length;
@@ -81,15 +89,12 @@
     $('startEach').textContent = round ? '逐个练' : '开始练习'; $('startEach').disabled = $('copy').disabled = !total;
     $('link').hidden = $('copy').hidden = $('note').hidden = !teacher;
     $('midi').classList.toggle('off', teacher); showMidi();
-    if (teacher) {
-      const url = total ? assignment() : '';
-      $('link').textContent = url.replace(/^https?:\/\//, '') || '请选调';
-      if (url) $('link').href = url; else $('link').removeAttribute('href');
-    }
+    drawLink();
     if (focus && index >= 0) focus.querySelectorAll('button')[index]?.focus();
     thumbs();
   }
-  const setBpm = v => { if (v >= 30 && v <= 200) set.bpm = Math.round(v); store(); drawSetup(); };
+  // 只改数字，不重画按钮：输完速度直接去点别的按钮时，那一下才不会落空
+  const setBpm = v => { if (v >= 30 && v <= 200) set.bpm = Math.round(v); store(); $('bpm').value = set.bpm; drawLink(); };
   $('bpm').addEventListener('change', e => setBpm(Number(e.target.value)));
   $('slower').addEventListener('click', () => setBpm(Math.max(30, set.bpm - 5)));
   $('faster').addEventListener('click', () => setBpm(Math.min(200, set.bpm + 5)));
@@ -253,12 +258,12 @@
     $('track').hidden = way !== 'round';
     $('track').replaceChildren(...(way === 'round' ? keys.map(pc => { const s = document.createElement('span'); s.textContent = keyText(pc); return s; }) : []));
     $('playMeta').textContent = [playText(), paceText(), ...(locked ? [`目标${free() ? '' : ` ♩ = ${wanted}`} ${goalText()}`] : [])].join(' · ');
-    $('speed').hidden = free(); $('speedNow').textContent = `♩ = ${set.bpm}`; $('speedDown').disabled = set.bpm <= 30; $('speedUp').disabled = set.bpm >= 200;
+    $('speedNow').textContent = `♩ = ${set.bpm}`; $('speedDown').disabled = set.bpm <= 30; $('speedUp').disabled = set.bpm >= 200;
     show('play'); setState('wait'); heading(0); drawProgress(); drawKeys(chords); drawBoard(); showMidi(); aim(0); showDown(); lookAt(0, true);
-    say('', !follow ? piano.on ? '弹第一个和弦就开始' : '把蓝色和紫色的音弹齐，就到下一个和弦' : free() ? '按自己的速度弹' : '跟着蓝色的和弦弹');
+    say('', !follow ? piano.on ? '弹第一个和弦就开始' : '把一个和弦的音弹齐，就到下一个' : free() ? '按自己的速度弹' : '跟着蓝色的和弦弹');
     waitButtons();
     if (free() || !piano.on && !follow) beat.stop(); else beat.start(set.bpm);
-    $('swing').hidden = !beat.on;
+    $('speed').hidden = $('swing').hidden = !beat.on;
     const mine = run; K.wake().then(() => { if (run === mine && run.state === 'wait') waitButtons(); });      // 出得了声以后，收起「打开声音」
     wakeSound();
   }

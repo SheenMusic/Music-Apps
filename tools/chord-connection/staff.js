@@ -11,7 +11,7 @@
     host.replaceChildren();
     const VF = window.Vex?.Flow;
     if (staves && !VF) { host.textContent = '五线谱没有载入，请检查网络后刷新。'; return {paint() {}, xOf: () => 0}; }
-    const groups = [], xs = [], heads = [], both = Boolean(chords[0].l), scale = titles ? 1.2 : 1.35, gap = titles ? 92 : wide;
+    const groups = [], xs = [], heads = [], both = Boolean(chords[0].l), scale = titles ? innerHeight < 800 ? 1.05 : 1.2 : 1.35, gap = titles ? 92 : wide;
     chords.forEach((c, i) => { if (c.first) groups.push([]); groups.at(-1).push(i); });
     let svg, x = 0, bounds = [];
     if (staves) {

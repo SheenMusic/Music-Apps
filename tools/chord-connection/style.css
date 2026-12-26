@@ -16,6 +16,9 @@
 .legend b.same { border-top: 2px dashed #8a95a1; }
 .legends { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
 .foot #startEach { margin-left: auto; }
+/* 键多、键矮：字母贴着指法 */
+.key.white[data-letter]::before { top: auto; bottom: 30px; font-size: 11px; line-height: 1; }
+@media (max-height: 800px) { .keys { height: 118px; } .key.white[data-letter]::before { bottom: 27px; } .key.white { padding-bottom: 4px; } }
 /* 一圈里弹到哪个调 */
 .track { display: flex; gap: 6px; margin: 10px 0 0; }
 .track span { flex: 1; padding: 3px 0; border-radius: 999px; background: var(--site-soft); color: var(--site-muted); text-align: center; font-size: 14px; }
