@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-visual="site" data-public-visual>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/logo/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:image" content="https://sheenyang.com/assets/logo/share-card.png">
+  <!-- 试用阶段不让搜索引擎收录；正式公开时删掉这一行 -->
+  <meta name="robots" content="noindex">
+  <title>音阶练习｜Sheen Yang</title>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121518" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="../../assets/site-visual.css">
+  <link rel="stylesheet" href="../../assets/site-glass.css">
+  <link rel="stylesheet" href="../shared/remote.css?v=20261226d">
+  <link rel="stylesheet" href="style.css?v=20261226d">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-left"><a class="home-link" href="/" id="homeLink"><picture><source srcset="/assets/logo/sheen-logo-white.svg" media="(prefers-color-scheme: dark)"><img src="/assets/logo/sheen-logo.svg" alt="Sheen Yang" width="28" height="28"></picture></a><b id="barTitle">音阶练习</b></div>
+  <div class="seg" id="mode" role="group" aria-label="练习或教师模式"></div>
+  <span class="bar-right"><span id="progress"></span><button class="midi" id="midi" type="button"><i></i><span>连接电钢琴</span></button></span>
+</header>
+
+<main>
+  <!-- 设置：所有选项都看得见，不折叠 -->
+  <section id="setup">
+    <div class="slot"><p class="note" id="note" hidden>老师可以根据自己的教学需求，设置指定的练习参数，生成链接分享给自己的学生。</p>
+    <p class="note" id="midiHint" hidden></p></div>
+    <div class="assigned" id="assigned" hidden><p class="meta">老师布置</p><h1 id="title"></h1><p class="meta" id="titleList"></p><p class="meta" id="intro"></p><p class="goal" id="assignedGoal"></p></div>
+    <div class="grid" id="options">
+      <section class="card glass">
+        <div class="card-head"><h2>主音<small>可多选</small></h2><button class="link" id="allKeys" type="button"></button></div>
+        <div class="tonics" data-set="keys" role="group" aria-label="主音"></div>
+        <div class="card-head"><h2>音阶<small>可多选</small></h2><button class="link" id="openFingers" type="button">指法速查</button></div>
+        <div class="types" data-set="types" role="group" aria-label="音阶"></div>
+      </section>
+      <div class="side">
+        <section class="card glass" aria-label="弹法">
+          <div class="row"><div class="seg" data-set="count"></div></div>
+          <div class="row"><div class="seg" data-set="hands"></div></div>
+          <div class="row"><div class="seg" data-set="octaves"></div><span>个八度</span></div>
+          <div class="row"><div class="seg" data-set="dir"></div></div>
+        </section>
+        <section class="card glass" aria-label="速度与目标">
+          <div class="row"><div class="seg" data-set="rhythm"></div></div>
+          <div class="row"><div class="tempo"><button type="button" id="slower" aria-label="减慢">−</button><label>♩ = <input id="bpm" type="number" inputmode="numeric" min="30" max="200"></label><button type="button" id="faster" aria-label="加快">＋</button></div></div>
+          <div class="row"><span>每拍</span><div class="seg" data-set="beats"></div><span>个音</span></div>
+          <div class="row"><span>连续对</span><div class="seg" data-set="times"></div><span>遍通过</span></div>
+          <div class="row"><span>连续对</span><div class="seg" data-set="pass"></div><span>个通过</span></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- 练习 / 抽查 / 结果 -->
+  <section id="play" hidden>
+    <div class="head"><div><h1 id="scaleName"></h1><div class="meta line"><span id="scaleMeta"></span><span class="speed" id="speed"><button type="button" id="speedDown" aria-label="减慢">−</button><b id="speedNow"></b><button type="button" id="speedUp" aria-label="加快">＋</button></span></div></div><div class="swing" id="swing" aria-hidden="true"><i id="ball"></i></div></div>
+    <p class="result" id="result" role="status"></p>
+    <div class="board" id="board"><div id="staff"></div><p class="legend" id="legend" hidden><span data-sign="left"><i>←</i>早了</span><span data-sign="right"><i>→</i>晚了</span><span data-sign="cross"><i>✕</i>弹错</span><span data-sign="ring"><i>○</i>漏弹</span></p></div>
+    <div class="keys" id="keys" role="img" aria-label="钢琴键盘"></div>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <!-- 底部：设置页一直看得到 -->
+  <div class="foot" id="foot"><div>
+    <p id="summary"></p><a id="link" target="_blank" rel="noopener" title="打开看看学生看到的页面" hidden></a>
+    <button class="link" id="more" type="button" popovertarget="morePanel">谱面与声音</button>
+    <button class="link" id="startCheck" type="button">随机抽查</button><button class="btn" id="startPractice" type="button">开始练习</button>
+    <div class="seg" data-set="goal"></div><button class="btn" id="copy" type="button" hidden>复制链接</button>
+  </div></div>
+  <div class="panel" id="morePanel" popover>
+    <div class="row ends"><span>谱面</span><div class="seg" data-set="show"></div></div>
+    <div id="soundRow"><div class="row ends"><span>电脑发声</span><div class="seg" data-set="sound"></div></div><p class="credit" id="credit" hidden>钢琴采样：Salamander Grand Piano · Alexander Holm · CC BY 3.0</p></div>
+  </div>
+
+  <!-- 指法速查：弹窗，内容由 scales.js 算出来，和练习用的是同一份 -->
+  <dialog class="lookup" id="fingers" aria-labelledby="fingersTitle">
+    <div class="lookup-head"><h2 id="fingersTitle">指法速查</h2><button class="close" id="closeFingers" type="button" aria-label="关闭">×</button>
+      <div class="types flat" id="fingerTypes" role="group" aria-label="音阶"></div></div>
+    <p class="credit" id="fingerNote"></p>
+    <div class="charts" id="charts"></div>
+  </dialog>
+
+  <!-- 达标提醒 -->
+  <div class="toast" id="toast" role="status" hidden><b></b><span id="ticked"></span></div>
+</main>
+<noscript><p>音阶练习需要 JavaScript。</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
+<script src="scales.js?v=20261226b"></script>
+<script src="judge.js?v=20261226b"></script>
+<script src="staff.js?v=20261226b"></script>
+<script src="sound.js?v=20261226b"></script>
+<script src="../shared/remote.js?v=20261226d"></script>
+<script src="app.js?v=20261226d"></script>
+</body>
+</html>

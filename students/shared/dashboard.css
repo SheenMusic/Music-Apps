@@ -1,0 +1,156 @@
+/* One course list for every student; teaching apps and public navigation are untouched. */
+*{box-sizing:border-box}
+body{margin:0;font:400 15px/1.8 var(--site-font)}
+.dashboard{width:min(calc(100% - 40px),880px);margin-inline:auto;padding:48px 0 40px}
+.dashboard [hidden]{display:none}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Header: the name and one status chip, nothing else. */
+.dashboard-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.student-name{margin:0;line-height:1.25}
+/* 右上角的胶囊按钮（进教室、我的笔记）：有链接才显示，靠右。 */
+.tool-pills{display:flex;gap:8px;margin-left:auto}
+.tool-pill{display:inline-flex;align-items:center;min-height:36px;padding:0 18px;border-radius:999px;background:var(--glass-fill);box-shadow:var(--glass-shade);color:var(--site-text);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.tool-pill:hover{color:var(--site-accent)}
+.tool-pill:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px}
+.tool-pill[hidden]{display:none}
+.dashboard-section{margin-top:28px}
+/* 下次上课: one booked lesson, shown until it starts. */
+.next-lesson{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:24px;padding:16px 24px}
+.next-lesson-label{margin:0;font-size:13px;color:var(--site-muted)}
+.next-lesson-time{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.next-lesson-zone{font-size:13px;font-weight:400;color:var(--site-muted)}
+/* 任务卡片（dashboard-tasks.js）：最近一次课的课后任务，做完一条勾一条。 */
+.task-card{margin-top:14px;padding:12px 24px}
+.task-head{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--site-text);font:600 18px/1.6 var(--site-font);text-align:left}
+.task-head:not(:disabled){cursor:pointer}
+.task-count{margin-left:auto;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--site-muted)}
+.task-head .course-toggle-arrow[hidden]{display:none}
+.task-card.all-done .task-title{color:var(--site-accent)}
+.task-list{margin:0;padding:0;list-style:none}
+.task-row{display:flex;align-items:flex-start;gap:12px;border-top:1px solid var(--glass-line,var(--site-border))}
+.task-label{display:flex;flex:1;align-items:flex-start;gap:12px;min-height:48px;padding:11px 0;cursor:pointer}
+.task-box{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--site-accent);cursor:pointer}
+.task-row.done .task-text{color:var(--site-muted);text-decoration:line-through}
+.task-auto{display:block;font-size:13px;color:var(--site-success)}
+.task-auto[hidden]{display:none}
+.task-open{flex:none;display:inline-flex;align-items:center;min-height:48px;color:var(--site-text);font-size:14px;font-weight:500;text-decoration:underline dashed;text-underline-offset:4px;white-space:nowrap}
+.task-head:focus-visible,.task-box:focus-visible,.task-open:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px}
+.task-note{margin:4px 0 8px;font-size:12px;color:var(--site-muted)}
+.practice-sync-note{margin:20px 4px 0;font-size:12px;line-height:1.8;color:var(--site-muted)}
+/* 历史课程: finished courses folded into one line when something is current. */
+.history-toggle{display:flex;align-items:center;gap:var(--site-disclosure-gap);min-height:48px;margin-top:12px;padding:0 4px;border:0;background:none;color:var(--site-muted);font:500 14px/1.6 var(--site-font);cursor:pointer}
+.history-toggle:hover{color:var(--site-text)}
+.history-toggle:focus-visible{outline:2px solid var(--site-accent);outline-offset:4px}
+.course-history{margin-top:4px}
+/* With a single course, its chip would repeat the header chip. */
+.course-list.single .course-status{display:none}
+/* One glass card per course (glass look from /assets/site-glass.css). */
+.course-list{display:grid;gap:16px;list-style:none;margin:0;padding:0}
+.course-row{padding:22px 24px}
+/* Finished or expired courses: slimmer cards, smaller titles. */
+.course-row.finished{padding-block:14px}
+.course-row.finished .course-title{font-size:16px;font-weight:500}
+.course-row.finished .course-deadline{display:none}
+.course-content{min-width:0}
+.course-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.course-title{margin:0;font-size:18px;font-weight:600;line-height:1.5}
+.course-balance,.course-current{margin:6px 0 0;font-size:14px}
+/* Balance meter: dots for lesson counts, a bar for minutes. Filled = taken, ring = still to come. */
+.course-meter{margin-top:14px}
+.course-meter .course-balance{margin-top:8px;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.meter-dots{display:flex;flex-wrap:wrap;gap:6px}
+.meter-dots span{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--site-muted) 55%,transparent)}
+.meter-dots span.used{background:var(--site-accent);box-shadow:none}
+.meter-bar{height:8px;border-radius:999px;background:var(--site-border);overflow:hidden}
+.meter-bar span{display:block;height:100%;border-radius:inherit;background:var(--site-accent)}
+.course-deadline{position:relative;margin:4px 0 0;font-size:13px;color:var(--site-muted)}
+/* Lesson materials on the course row: one tap opens the PDF. */
+.course-materials{margin:8px 0 0}
+.course-materials-label{margin:0;font-size:13px;color:var(--site-muted)}
+.course-materials-list{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.8}
+.course-materials-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.dashboard .course-materials-list a.training-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;color:var(--site-text);font:500 14px/1.8 var(--site-font);text-decoration:underline dashed;text-underline-offset:4px}
+.dashboard .course-materials-list a.training-link:hover{text-decoration-style:solid}
+.course-materials-date{font-size:12px;color:var(--site-muted)}
+.course-materials-list li.audio{padding:8px 0}
+.course-materials-title{font-weight:500;color:var(--site-text)}
+.course-materials-list audio{display:block;width:100%;height:40px;margin-top:6px}
+/* 有效期变更：小圆圈 i（点按区域 28px），说明在下方淡色显示 */
+.deadline-info{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 0 0 2px;padding:0;border:0;background:none;color:var(--site-muted);font:italic 500 10px/1 Georgia,'Times New Roman',serif;vertical-align:middle;cursor:pointer}
+.deadline-info:before{content:'';position:absolute;width:13px;height:13px;border:1px solid currentColor;border-radius:50%;opacity:.6}
+.deadline-info{position:relative}
+.deadline-info:hover,.deadline-info[aria-expanded="true"]{color:var(--site-text)}
+.deadline-info:focus-visible{outline:2px solid var(--site-accent);outline-offset:0;border-radius:50%}
+.deadline-note{position:absolute;left:0;top:calc(100% + 2px);z-index:5;max-width:min(320px,100%);padding:6px 10px;border:1px solid var(--site-border);border-radius:8px;background:var(--site-bg);color:var(--site-muted);font-size:12px;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.calendar-button{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;margin-left:12px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline dashed;text-underline-offset:4px;cursor:pointer}
+.calendar-notice:before{content:'·';display:inline-block;margin-right:8px}
+.calendar-notice{margin-left:8px;font-size:12px}
+.calendar-button:hover{text-decoration-style:solid;color:var(--site-text)}
+.muted{color:var(--site-muted)}
+.course-toggle{display:flex;align-items:center;gap:var(--site-disclosure-gap);width:100%;min-height:44px;padding:8px 0;margin:4px 0 0;border:0;background:none;color:var(--site-muted);font:400 14px/1.8 var(--site-font);text-align:left;cursor:pointer}
+.course-toggle:hover,.course-toggle:active{color:var(--site-text)}
+.course-resources{min-width:0;margin-top:8px}
+/* Resource rows, billing rows and notes share the same type and spacing rhythm. */
+.dashboard .resource-list{font-size:14px;line-height:1.8}
+.dashboard .resource-list .resource-row{grid-template-columns:80px minmax(0,1fr);gap:12px;padding:10px 0}
+.dashboard .resource-number{font-size:12px;padding-top:8px;color:var(--site-muted)}
+.dashboard .resource-title{margin:0;font-size:14px;line-height:1.8;font-weight:400}
+.dashboard .resource-list a.training-link{min-height:44px;padding:8px 6px;margin:0 2px;border:0;border-radius:0;background:none;color:var(--site-text);font:500 14px/1.8 var(--site-font);text-decoration:underline dashed;text-underline-offset:4px}
+.dashboard .resource-list a.training-link:hover,.dashboard .resource-list a.training-link:active{background:none;text-decoration-style:solid}
+.supplementary-access{margin-top:20px}
+.supplementary-access h5{font-size:14px;font-weight:500;margin:0 0 8px}
+.dashboard .resource-list .session-row{display:block}
+.record-heading{display:grid;gap:0 14px;align-items:baseline;width:100%;min-height:44px;padding:8px 0;border:0;background:none;color:var(--site-text);font:400 14px/1.8 var(--site-font);text-align:left;overflow-wrap:anywhere}
+.record-toggle{cursor:pointer}
+.record-date,.record-duration{color:var(--site-muted)}
+.record-title{font-weight:500}
+.record-notes{margin:8px 0 12px;padding-left:24px;font-size:14px;line-height:1.8}
+.record-notes h5{font-size:14px;font-weight:500;margin:16px 0 6px}
+.record-notes ul{padding-left:20px;margin:0 0 12px}
+.record-details h6{font-size:14px;font-weight:500;margin:12px 0 4px}
+.record-details p{font-size:14px;font-weight:500;color:var(--site-muted);margin:8px 0 2px}
+.record-details .record-details{padding-left:12px}
+.record-details strong{font-weight:500}
+.course-toggle:focus-visible,.record-toggle:focus-visible,.calendar-button:focus-visible{outline:2px solid var(--site-accent);outline-offset:4px}
+@media(min-width:768px){.dashboard{padding-top:64px}.dashboard-section{margin-top:48px}}
+/* Validity line: one sentence; tapping it opens the course rules. */
+.validity-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;padding:0;border:0;background:none;color:var(--site-muted);font:400 13px/1.6 var(--site-font);text-align:left;cursor:pointer}
+.validity-toggle:hover{color:var(--site-text)}
+.validity-toggle:focus-visible{outline:2px solid var(--site-accent);outline-offset:4px}
+.package-rules{margin:4px 0 6px;padding:14px 16px;border-radius:16px;background:var(--site-soft);font-size:14px;line-height:1.7}
+.package-rules dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+.package-rules dt{color:var(--site-muted)}
+.package-rules dd{margin:0;font-variant-numeric:tabular-nums}
+.package-rules h5{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--site-border);font-size:13px;font-weight:500;color:var(--site-muted)}
+.rule-list{margin:0;padding:0;list-style:none}
+.rule-list li{position:relative;padding-left:18px}
+.rule-list li::before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--site-accent);opacity:.55}
+.course-deadline.in-rules{margin:6px 0 -8px}
+.course-deadline.in-rules :is(.deadline-text,.deadline-info,.deadline-note){display:none}
+.course-deadline.in-rules .calendar-button{margin-left:0}
+/* Lesson records: open on the card, newest first. */
+.course-records{margin-top:18px;padding-top:14px;border-top:1px solid var(--glass-line,var(--site-border))}
+.records-label{margin:0 0 2px;font-size:13px;font-weight:500;color:var(--site-muted)}
+.dashboard .session-list .session-row{padding:6px 0}
+.dashboard .session-list .session-row[hidden]{display:none}
+.dashboard .session-list .session-row+.session-row{border-top:1px solid var(--glass-line,var(--site-border))}
+.record-heading{grid-template-columns:96px minmax(0,1fr)}
+.record-toggle{grid-template-columns:96px minmax(0,1fr) var(--site-disclosure-size)}
+.record-date{grid-column:1;grid-row:1}
+.record-duration{grid-column:1;grid-row:2;font-size:12px}
+.record-title{grid-column:2;grid-row:1}
+.record-topics{grid-column:2;grid-row:2;font-size:13px;color:var(--site-muted)}
+.record-toggle .course-toggle-arrow{grid-column:3;grid-row:1/span 2;align-self:center}
+.record-notes{padding-left:0}
+.record-notes .course-materials-list{padding-left:0}
+.records-more{min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--site-muted);font:500 14px/1.8 var(--site-font);text-decoration:underline dashed;text-underline-offset:4px;cursor:pointer}
+.records-more:hover{color:var(--site-text)}
+@media(max-width:600px){
+ .dashboard{width:calc(100% - 32px)}
+ .course-row{padding:20px}
+ .course-row.finished{padding-block:12px}
+ .record-heading{grid-template-columns:84px minmax(0,1fr)}
+ .record-toggle{grid-template-columns:84px minmax(0,1fr) var(--site-disclosure-size)}
+}
+
+.dashboard .resource-collapse{font:400 14px/1.8 var(--site-font)}

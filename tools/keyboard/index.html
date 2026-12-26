@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>虚拟键盘</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font-family: -apple-system, "PingFang SC", sans-serif; }
+  body { display: flex; flex-direction: column; justify-content: center; }
+  #top { display: flex; gap: 24px; align-items: center; padding: 12px 20px; font-size: 18px; }
+  #status { color: #8a8; }
+  #pedal { padding: 4px 12px; border-radius: 6px; background: #333; color: #777; }
+  #pedal.on { background: #e0a030; color: #111; }
+  #notes { font-size: 28px; font-weight: 600; color: #fff; min-height: 40px; padding: 0 20px 12px; letter-spacing: 1px; }
+  #kb { position: relative; height: 34vh; min-height: 160px; margin: 0 8px; }
+  .w, .b { position: absolute; top: 0; box-sizing: border-box; border-radius: 0 0 5px 5px; }
+  .w { height: 100%; background: #f4f4f4; border: 1px solid #333; }
+  .b { height: 62%; background: #222; border: 1px solid #000; z-index: 2; }
+  .w.c::after { content: attr(data-n); position: absolute; bottom: 6px; width: 100%; text-align: center; font-size: 11px; color: #999; }
+  .w.sus { background: #9cc8ff; }  .b.sus { background: #4f7fbf; }
+  .w.on  { background: #2f7bff; }  .b.on  { background: #1a55d0; }
+</style>
+</head>
+<body>
+<div id="top"><span id="status">正在连接 MIDI…</span><span id="pedal">踏板</span></div>
+<div id="notes"></div>
+<div id="kb"></div>
+<script>
+// 88 键 (A0=21 到 C8=108)。手按着的键是深蓝，松手但踏板还踩着的是浅蓝。
+const LOW = 21, HIGH = 108, NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const isBlack = n => [1, 3, 6, 8, 10].includes(n % 12);
+const kb = document.getElementById("kb"), keys = {};
+const whites = []; for (let n = LOW; n <= HIGH; n++) if (!isBlack(n)) whites.push(n);
+const ww = 100 / whites.length;
+for (let n = LOW; n <= HIGH; n++) {
+  const k = document.createElement("div");
+  if (isBlack(n)) { k.className = "b"; k.style.left = (whites.indexOf(n - 1) + 1 - 0.3) * ww + "%"; k.style.width = ww * 0.6 + "%"; }
+  else { k.className = "w" + (n % 12 === 0 ? " c" : ""); k.dataset.n = "C" + (n / 12 - 1); k.style.left = whites.indexOf(n) * ww + "%"; k.style.width = ww + "%"; }
+  kb.appendChild(k); keys[n] = k;
+}
+
+const down = new Set(), sustained = new Set(); let pedal = false;
+function draw() {
+  for (let n = LOW; n <= HIGH; n++) {
+    keys[n].classList.toggle("on", down.has(n));
+    keys[n].classList.toggle("sus", !down.has(n) && sustained.has(n));
+  }
+  document.getElementById("pedal").classList.toggle("on", pedal);
+  document.getElementById("notes").textContent = [...down].sort((a, b) => a - b).map(n => NAMES[n % 12] + (Math.floor(n / 12) - 1)).join("  ");
+}
+function onMessage({ data: [st, d1, d2] }) {
+  const cmd = st & 0xf0;
+  if (cmd === 0x90 && d2 > 0) { down.add(d1); sustained.delete(d1); }
+  else if (cmd === 0x80 || cmd === 0x90) { down.delete(d1); if (pedal) sustained.add(d1); }
+  else if (cmd === 0xb0 && d1 === 64) { pedal = d2 >= 64; if (!pedal) sustained.clear(); }
+  else return;
+  draw();
+}
+window.onMidiMessage = onMessage; // 测试用
+
+function hook(access) {
+  const names = [];
+  access.inputs.forEach(i => { i.onmidimessage = onMessage; names.push(i.name); });
+  document.getElementById("status").textContent = names.length ? "已连接：" + names.join("、") : "没找到 MIDI 设备，请插上电钢琴的 USB";
+}
+if (!navigator.requestMIDIAccess) document.getElementById("status").textContent = "这个浏览器不支持 MIDI，请用 Chrome";
+else navigator.requestMIDIAccess().then(a => { hook(a); a.onstatechange = () => hook(a); },
+  () => document.getElementById("status").textContent = "MIDI 权限被拒绝：点地址栏左边的图标允许 MIDI");
+</script>
+</body>
+</html>

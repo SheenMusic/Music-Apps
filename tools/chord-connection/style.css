@@ -1,0 +1,34 @@
+/* 和弦连接。先载入 ../scale-practice/style.css，这里只写不一样的。 */
+.moves { display: grid; gap: 4px; justify-items: start; margin-left: -12px; }
+.moves button { min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 16px; font-weight: 500; }
+.moves button:hover { background: var(--site-soft); }
+.moves button[aria-pressed=true] { background: #386fa8; color: #fff; }
+.moves small { margin-left: 8px; font-size: 13px; font-weight: 400; opacity: .75; }
+
+.head h1 { font-size: 34px; }
+.head h1 small { margin-left: 14px; color: var(--site-muted); font-size: 16px; font-weight: 500; }
+#play .result { margin-top: 2px; } #play .board { margin-top: 0; padding: 4px 8px; } #play .acts { margin: 8px 0 0; }
+.keys { height: clamp(110px, 14.5vh, 150px); margin-top: 8px; }
+.key.white.to-r { background: #dbe8f5; } .key.white.to-l { background: #e9def3; }
+.key.black.to-r { background: #3f6d9c; } .key.black.to-l { background: #77559a; }
+.key.black span { color: #fff !important; }
+.key.on { background: #234f7d !important; } .key.on span { color: #fff !important; } .key.bad { background: #b42318 !important; }
+.legend b { display: inline-block; width: 22px; margin-right: 6px; vertical-align: 4px; border-top: 3px solid #d07a00; }
+.legend b.same { border-top: 2px dashed #8a95a1; }
+.legends { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
+.foot #startEach { margin-left: auto; }
+/* 一圈里弹到哪个调 */
+.track { display: flex; gap: 6px; margin: 10px 0 0; }
+.track span { flex: 1; padding: 3px 0; border-radius: 999px; background: var(--site-soft); color: var(--site-muted); text-align: center; font-size: 14px; }
+.track .ok { background: var(--site-success-bg); color: var(--site-success); }
+.track .no { background: var(--site-error-bg); color: var(--site-error); }
+.track .on { background: #386fa8; color: #fff; font-weight: 600; }
+/* 只写调名 */
+.exam .head h1 small { font-size: .3em; }
+.exam .track { justify-content: center; }
+@media (max-width: 640px) {
+  .track { display: grid; grid-template-columns: repeat(6, 1fr); }
+  [data-set=start] button, [data-set=hint] button { padding: 0 8px !important; font-size: 14px; }
+  .foot .link { font-size: 13px; }
+  .key.black span { font-size: 10px; }
+}

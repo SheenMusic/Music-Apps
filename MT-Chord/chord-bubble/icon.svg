@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900">
+  <!-- 和弦泡泡的页面图标：游戏首页那个玻璃泡泡（同一组颜色与高光）包着白色 Segno Logo。
+       深色底与游戏背景同色，浅色、深色标签栏都看得清。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a2260"/>
+      <stop offset="1" stop-color="#0a1030"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="450" cy="430" r="385" gradientUnits="userSpaceOnUse">
+      <stop offset=".45" stop-color="#8ccbff" stop-opacity=".06"/>
+      <stop offset=".78" stop-color="#8ccbff" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#c3b0ff" stop-opacity=".6"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="450" cy="450" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset=".75" stop-color="#8ccbff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#8ccbff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="m" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1300" height="1300">
+      <rect x="-200" y="-200" width="1300" height="1300" fill="#fff"/>
+      <path d="M457.6 181.2A115 115 0 1 0 324.2 368.3L575.8 531.7A115 115 0 1 1 442.4 718.8" fill="none" stroke="#000" stroke-width="140" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect width="900" height="900" rx="200" fill="url(#bg)"/>
+  <!-- 泡泡 -->
+  <circle cx="450" cy="450" r="440" fill="url(#glow)"/>
+  <circle cx="450" cy="450" r="385" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".8" stroke-width="12"/>
+  <ellipse cx="285" cy="165" rx="85" ry="32" fill="#ffffff" fill-opacity=".85" transform="rotate(-35 285 165)"/>
+  <circle cx="660" cy="730" r="24" fill="#ffffff" fill-opacity=".6"/>
+  <!-- Segno Logo（白色，不变形，缩放 0.6 置中） -->
+  <g transform="translate(450 450) scale(.6) translate(-450 -450)" fill="none" stroke="#ffffff" stroke-width="90" stroke-linecap="round">
+    <path d="M139.9 733.2L760.1 166.8" mask="url(#m)"/>
+    <path d="M457.6 181.2A115 115 0 1 0 324.2 368.3L575.8 531.7A115 115 0 1 1 442.4 718.8"/>
+    <circle cx="150" cy="450" r="54" fill="#ffffff" stroke="none"/>
+    <circle cx="750" cy="450" r="54" fill="#ffffff" stroke="none"/>
+  </g>
+</svg>
