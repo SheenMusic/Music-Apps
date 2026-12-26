@@ -21,8 +21,9 @@ const without = () => { const query = navigator.permissions.query.bind(navigator
 const ipad = () => { delete Navigator.prototype.requestMIDIAccess; };
 async function start() {
   const server = await serve(), browser = await chromium.launch(), base = process.env.SITE || 'http://localhost:' + server.address().port, shots = process.env.SHOTS;
-  async function open(url, {setup = without, width = 1440, height = 900, ...rest} = {}) {
+  async function open(url, {setup = without, width = 1440, height = 900, relay, ...rest} = {}) {
     const context = await browser.newContext({viewport: {width, height}, ...rest}), page = await context.newPage();
+    if (relay) await relay(page);
     page.on('pageerror', e => ok('页面出错 ' + url, false, e.message));
     page.on('console', m => { if (m.type() === 'error') ok('控制台报错 ' + url, false, m.text() + ' ' + m.location().url); });
     if (process.env.VEXFLOW) await page.route('**/cdn.jsdelivr.net/**', r => r.fulfill({path: process.env.VEXFLOW, contentType: 'text/javascript'}));

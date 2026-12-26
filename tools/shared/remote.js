@@ -112,7 +112,7 @@
   const HINT = {absent: '没连上电脑：在电脑上点「用手机或 iPad 看」，再扫一次码。', ended: '想接着用，就在电脑上点「用手机或 iPad 看」，再扫一次码。', replaced: '另一台设备扫了同一个码，琴键传到那边去了。'};
 
   /* ---------- 发：电脑 ---------- */
-  // settings()：现在的设置；start()：弹窗打开时；passed()：手机或 iPad 上通过了
+  // settings()：现在的设置；start()：弹窗打开时，电脑这边停下；stop()：断开后，电脑接着练；passed()：手机或 iPad 上通过了
   let host = null, dialog = null, button = null;
   const KEPT = 'sheen.remoteCode', make = (tag, props, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
   function setup(options) {
@@ -165,7 +165,7 @@
     line.send({t: 'bye'}, 'ws'); const old = line; line = null; setTimeout(() => old.close(), 200);
     clearInterval(host.timer); host.up = false; host.held.clear(); keepAwake(false);
     try { sessionStorage.removeItem(KEPT); } catch { /* 没有记 */ }
-    dialog.remove(); dialog = null;
+    dialog.remove(); dialog = null; host.stop();
   }
   // 琴发来的每条消息都经过这里；没有在传时什么也不做
   function forward({data, timeStamp}) {

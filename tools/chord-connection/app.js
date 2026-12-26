@@ -132,7 +132,12 @@
   }
   $('midi').addEventListener('click', () => { asked = true; piano.connect(); });
   $('soundToggle').addEventListener('click', () => { set.sound = set.sound === 'on' ? 'off' : 'on'; store(); wakeSound(); drawSetup(); });
-  if (!R.receiving) R.setup({settings: () => set, start: wakeSound, passed: () => { if (fromTask) K.task.markPassed(); }});
+  let resume = null;                    // 传到手机或 iPad 时，这边停下（不然两边都响节拍器），断开后接着练
+  if (!R.receiving) R.setup({
+    settings: () => set, passed: () => { if (fromTask) K.task.markPassed(); },
+    start: () => setTimeout(() => { if (run) { stop(); resume = begin; } wakeSound(); }),
+    stop() { resume?.(); resume = null; }
+  });
   const beat = K.metronome($('ball'));
 
   /* ---------- 琴键：浅色是接下来要弹的和弦，深蓝是正在按的 ---------- */

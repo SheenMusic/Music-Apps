@@ -14,14 +14,14 @@
   <meta name="theme-color" content="#121518" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="../../assets/site-visual.css">
   <link rel="stylesheet" href="../../assets/site-glass.css">
-  <link rel="stylesheet" href="../shared/remote.css?v=20261227a">
-  <link rel="stylesheet" href="style.css?v=20261227a">
+  <link rel="stylesheet" href="../shared/remote.css?v=20261227b">
+  <link rel="stylesheet" href="style.css?v=20261227b">
 </head>
 <body>
 <header class="bar">
   <div class="bar-left"><a class="home-link" href="/" id="homeLink"><picture><source srcset="/assets/logo/sheen-logo-white.svg" media="(prefers-color-scheme: dark)"><img src="/assets/logo/sheen-logo.svg" alt="Sheen Yang" width="28" height="28"></picture></a><b id="barTitle">音阶练习</b></div>
   <div class="seg" id="mode" role="group" aria-label="练习或教师模式"></div>
-  <span class="bar-right"><span id="progress"></span><button class="midi" id="soundToggle" type="button" aria-pressed="false" hidden>电脑发声</button><button class="midi" id="midi" type="button"><i></i><span>连接电钢琴</span></button></span>
+  <span class="bar-right"><span id="progress"></span><button class="midi" id="soundToggle" type="button" aria-pressed="false" hidden>琴声</button><button class="midi" id="midi" type="button"><i></i><span>连接电钢琴</span></button></span>
 </header>
 
 <main>
@@ -82,7 +82,7 @@
   </div></div>
   <div class="panel" id="morePanel" popover>
     <div class="row ends"><span>谱面</span><div class="seg" data-set="show"></div></div>
-    <div id="soundRow"><div class="row ends"><span>电脑发声</span><div class="seg" data-set="sound"></div></div><p class="credit" id="credit" hidden>钢琴采样：Salamander Grand Piano · Alexander Holm · CC BY 3.0</p></div>
+    <div id="soundRow"><div class="row ends"><span>琴声</span><div class="seg" data-set="sound"></div></div><p class="credit" id="credit" hidden>钢琴采样：Salamander Grand Piano · Alexander Holm · CC BY 3.0</p></div>
   </div>
 
   <!-- 指法速查：弹窗，内容由 scales.js 算出来，和练习用的是同一份 -->
@@ -98,12 +98,12 @@
 </main>
 <noscript><p>音阶练习需要 JavaScript。</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
-<script src="scales.js?v=20261227a"></script>
-<script src="judge.js?v=20261227a"></script>
-<script src="staff.js?v=20261227a"></script>
-<script src="sound.js?v=20261227a"></script>
-<script src="../shared/remote.js?v=20261227a"></script>
-<script src="../shared/kit.js?v=20261227a"></script>
-<script src="app.js?v=20261227a"></script>
+<script src="scales.js?v=20261227b"></script>
+<script src="judge.js?v=20261227b"></script>
+<script src="staff.js?v=20261227b"></script>
+<script src="sound.js?v=20261227b"></script>
+<script src="../shared/remote.js?v=20261227b"></script>
+<script src="../shared/kit.js?v=20261227b"></script>
+<script src="app.js?v=20261227b"></script>
 </body>
 </html>
