@@ -29,6 +29,7 @@ main { padding-bottom: 32px; }
 #setup { padding: 8px 0 84px; }
 /* 滑块下面留着一行，切换教师模式时卡片不动 */
 .slot { min-height: 44px; }
+.hint { max-width: 760px; margin: 0 auto 10px; padding: 10px 18px; border-radius: 14px; background: var(--site-soft); font-size: 15px; text-align: center; }
 .note { margin: 0; text-align: center; color: var(--site-muted); font-size: 15px; }
 .grid { display: grid; grid-template-columns: 1.12fr 1fr; gap: 18px; }
 .side { display: grid; grid-template-rows: 1fr 1fr; gap: 18px; }
@@ -105,11 +106,8 @@ html:has(.lookup[open]) { overflow: hidden; }
 .charts .more { color: var(--site-focus); border-left: 1px solid var(--site-border); }
 .charts .thumb { color: var(--site-error); }
 
-/* 老师布置的 */
-.assigned { max-width: 720px; margin: 9vh auto 0; }
 h1 { font-size: clamp(38px, 6.4vw, 60px); line-height: 1.15; font-weight: 700; }
 .meta { margin-top: 6px; color: var(--site-muted); font-size: 18px; }
-.goal { margin-top: 14px; font-weight: 600; }
 .counts { display: flex; align-items: center; gap: 14px; }
 
 /* 练习 */
@@ -168,6 +166,26 @@ h1 { font-size: clamp(38px, 6.4vw, 60px); line-height: 1.15; font-weight: 700; }
 .streak i { width: 30px; height: 10px; border-radius: 5px; background: var(--site-border); }
 .streak i.on { background: #2f9e58; }
 
+/* 屏幕琴键可以点，也可以按电脑键盘上的字母 */
+.key { cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.key[data-letter]::before { content: attr(data-letter); position: absolute; top: calc(100% - 58px); color: #8a95a1; font-size: 13px; font-weight: 500; }
+.key.black[data-letter]::before { top: 8px; color: #aeb8c2; }
+.key.on[data-letter]::before { color: #fff; }
+.swing i.strong { background: #c98500; }
+#soundToggle { padding: 0 4px; opacity: .6; } #soundToggle[aria-pressed=true] { opacity: 1; color: var(--site-text); text-decoration: underline; text-underline-offset: 5px; }
+
+/* 成绩 */
+#done { max-width: 720px; margin: 6vh auto 0; text-align: center; }
+#done h1 { font-size: 26px; } #done h1.good { color: var(--site-success); }
+.score { margin: 10px 0 0; font-size: clamp(88px, 15vw, 150px); line-height: 1.05; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score small { margin-left: 4px; font-size: .4em; font-weight: 600; color: var(--site-muted); }
+.ticked { margin-top: 6px; color: var(--site-success); font-weight: 600; }
+.errors { display: grid; gap: 8px; max-height: 40vh; margin: 28px 0 0; padding: 0; overflow-y: auto; list-style: none; text-align: left; }
+.errors li { display: grid; grid-template-columns: 10em 1fr; align-items: baseline; gap: 12px; padding: 12px 20px; border-radius: 16px; background: var(--site-soft); }
+.errors span { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.errors i { color: var(--site-error); font-style: normal; font-weight: 600; } .errors small { margin-left: 3px; font-size: 13px; font-weight: 400; color: var(--site-muted); }
+#doneActs { justify-content: center; margin: 32px 0; }
+
 @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } .side { grid-template-rows: none; } }
 @media (max-width: 760px) {
   .bar { grid-template-columns: 1fr auto; padding-block: 10px; }
@@ -195,4 +213,8 @@ h1 { font-size: clamp(38px, 6.4vw, 60px); line-height: 1.15; font-weight: 700; }
   .bar-right { gap: 12px; font-size: 14px; }
   .streak { gap: 4px; } .streak i { width: 14px; }
   .key { font-size: 13px; }
+  .errors li { grid-template-columns: 1fr; gap: 2px; padding: 10px 16px; }
 }
+/* 投屏和大显示器：整页放大 */
+@media (min-width: 1600px) and (min-height: 860px) { body { zoom: 1.25; } }
+@media (min-width: 2300px) and (min-height: 1200px) { body { zoom: 1.65; } }

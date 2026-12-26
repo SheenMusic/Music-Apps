@@ -81,12 +81,12 @@
     }
     if (grade) chords.forEach((_, i) => sign(i, grade(i)));
     const top = titles ? -10 : big ? 30 : 12, height = signY + 14 - top;
-    svg.setAttribute('viewBox', `0 ${top} ${x + 6} ${height}`); svg.setAttribute('width', (x + 6) * scale); svg.setAttribute('height', height * scale);
+    svg.setAttribute('viewBox', `0 ${top} ${x + 6} ${height}`); const zoom = titles ? scale : ScaleStaff.fit(host, x + 6, scale); svg.setAttribute('width', (x + 6) * zoom); svg.setAttribute('height', height * zoom);
     svg.removeAttribute('style'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '和弦连接：' + chords.slice(0, 5).map(c => c.name).join('、'));
     return {
       sign,
       paint: (i, name) => parts[i]?.forEach(el => el.classList.toggle('now', name === 'now')),
-      xOf: i => { const a = Math.max(0, Math.floor(i)), b = Math.min(xs.length - 1, a + 1); return (xs[a] + (xs[b] - xs[a]) * (i - a)) * scale; }
+      xOf: i => { const a = Math.max(0, Math.floor(i)), b = Math.min(xs.length - 1, a + 1); return (xs[a] + (xs[b] - xs[a]) * (i - a)) * zoom; }
     };
   }
   window.ChordStaff = {draw};

@@ -13,9 +13,11 @@
     }
     return out;
   }
-  /* hands：{r: 音, l: 音}；marks：每只手每个音前的记号；size：一个八度几个音
+  // 放得下时把谱子放大一点，最多大三成
+  const fit = (host, width, scale) => Math.max(scale, Math.min(scale * 1.3, (host.clientWidth - 8) / width));
+  /* hands：{r: 音, l: 音}；marks：每只手每个音前的记号；size：一个八度几个音；bar：一小节几个音（0 不画小节线）
      grade(手, 第几个音)：弹完后的结果 {sign: 'dot' 准 / 'left' 早 / 'right' 晚 / 'cross' 弹错 / 'ring' 漏弹, level: good / fair / bad} */
-  function draw(host, {hands, marks, key, size, grade}) {
+  function draw(host, {hands, marks, key, size, bar = 0, grade}) {
     host.replaceChildren();
     const VF = window.Vex?.Flow;
     if (!VF) { host.textContent = '五线谱没有载入，请检查网络后刷新。'; return {paint() {}, xOf: () => 0}; }
@@ -77,10 +79,16 @@
       if (result) sign(cx, left ? ty + 15 : ty - 23, result);
       return note.getSVGElement?.() || document.getElementById('vf-' + note.getAttribute('id'));
     });
+    // 小节线：画在两个音中间
+    if (bar >= 1 && bar % 1 === 0) for (let i = bar; i < count; i += bar) {
+      const at = (xOf(i - 1) + xOf(i)) / 2 + (order.some(h => marks[h][i]) ? -4 : 0);
+      for (const h of order) add('line', {x1: at, x2: at, y1: tops[h].getYForLine(0), y2: tops[h].getYForLine(4), stroke: '#8a95a1', 'stroke-width': 1.2, 'data-bar': ''});
+    }
     // 上下留好放箭头的位置，出结果时谱子不会跳
     const box = svg.getBBox(), width = x + 4, up = grade ? 4 : order.includes('r') ? 26 : 6, below = grade ? 6 : order.includes('l') ? 28 : 6;
     svg.setAttribute('viewBox', `0 ${box.y - up} ${width} ${box.height + up + below}`);
-    svg.setAttribute('width', width * SCALE); svg.setAttribute('height', (box.height + up + below) * SCALE);
+    const zoom = fit(host, width, SCALE);
+    svg.setAttribute('width', width * zoom); svg.setAttribute('height', (box.height + up + below) * zoom);
     svg.removeAttribute('style');   // VexFlow 会写死画布高度
     svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '音阶五线谱和指法');
     const xs = heads[order[0]].map((_, i) => xOf(i));
@@ -88,7 +96,7 @@
       // 给第 i 个音换颜色：'now' 正在弹 / 'fair' 不够准 / 'bad' 弹错 / '' 复原
       paint: (i, hand, name) => groups[hand]?.[i]?.setAttribute('class', 'vf-stavenote ' + name),
       // 第 i 个音的横坐标，i 可以是小数
-      xOf: i => { const a = Math.floor(i), b = Math.min(count - 1, a + 1); return (xs[a] + (xs[b] - xs[a]) * (i - a)) * SCALE; }
+      xOf: i => { const a = Math.floor(i), b = Math.min(count - 1, a + 1); return (xs[a] + (xs[b] - xs[a]) * (i - a)) * zoom; }
     };
   }
 
@@ -133,5 +141,5 @@
     addEventListener('blur', () => { held = 0; });
     addEventListener('resize', edges);
   }
-  window.ScaleStaff = {draw, slide, follow, track, edges: () => edges()};
+  window.ScaleStaff = {draw, fit, slide, follow, track, edges: () => edges()};
 })();

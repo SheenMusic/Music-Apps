@@ -1,9 +1,8 @@
 /* 和弦连接。先载入 ../scale-practice/style.css，这里只写不一样的。 */
-.moves { display: grid; gap: 4px; justify-items: start; margin-left: -12px; }
+.moves { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -12px; }
 .moves button { min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 16px; font-weight: 500; }
 .moves button:hover { background: var(--site-soft); }
 .moves button[aria-pressed=true] { background: #386fa8; color: #fff; }
-.moves small { margin-left: 8px; font-size: 13px; font-weight: 400; opacity: .75; }
 
 .head h1 { font-size: 34px; }
 .head h1 small { margin-left: 14px; color: var(--site-muted); font-size: 16px; font-weight: 500; }

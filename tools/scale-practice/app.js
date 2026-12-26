@@ -1,16 +1,17 @@
 /* 音阶练习 · 页面。
    上面的滑块切换练习和教师模式（?for=teacher），选项是同一套，教师模式把它变成链接；
-   带 keys= 的链接是老师布置的，学生不能改。
-   从学员 Dashboard 的任务打开时，网址 # 后面带着是哪条任务，抽查通过后自动勾选。 */
+   带 keys= 的链接是老师布置的：打开直接就是练习页，学生只能调速度。
+   电钢琴、屏幕琴键、节拍器、成绩在 ../shared/kit.js。 */
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id), S = Scales, R = RemotePiano;
+  const $ = id => document.getElementById(id), S = Scales, K = PracticeKit, R = RemotePiano;
   const CHOICES = {
     hands: {r: '右手', l: '左手', p: '双手同向', c: '双手反向'},
     octaves: {1: '1 个八度', 2: '2 个', 3: '3 个', 4: '4 个'},
     dir: {u: '上行', d: '下行', ud: '上下行'},
     beats: {'4/1': '四拍一音', '3/1': '三拍一音', '2/1': '两拍一音', '1/1': '一拍一音', '1/2': '一拍两音', '1/3': '一拍三音', '1/4': '一拍四音'},   // 几拍 / 几个音
     rhythm: {beat: '跟准节拍', free: '自由速度'},                 // 自由速度：没有节拍器，按顺序弹对就行
+    meter: {0: '不分强弱', 2: '2/4', 3: '3/4', 4: '4/4', 6: '6/8'},
     show: {key: '调号', acc: '临时记号', both: '都显示'},
     sound: {off: '关', on: '开'},                                // 电脑发声：键盘自己没有声音时用
     goal: {each: '每个调连对', check: '随机抽查'},                // 教师模式：怎样算完成
@@ -18,17 +19,20 @@
   };
   // 滑块上写短的，长的给读屏和谱子上方用
   const SHORT = {
+    meter: {0: '无'},
     hands: {p: '同向', c: '反向'}, goal: {each: '逐个练'}, octaves: {1: '1', 2: '2', 3: '3', 4: '4'}, rhythm: {beat: '跟节拍器'},
     beats: {'4/1': '1/4', '3/1': '1/3', '2/1': '1/2', '1/1': '1', '1/2': '2', '1/3': '3', '1/4': '4'}, times: {1: '1', 2: '2', 3: '3', 5: '5', 10: '10'}
   };
   const GROUPS = {大小调: ['major', 'natural', 'harmonic', 'melodic', 'jazz'], 布鲁斯: ['blues', 'majorBlues'], 调式: ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian']};
   const OUTWARD = {u: '向外', d: '向内', ud: '往返'};     // 双手反向时的方向
-  const STREAK = 7, PASSED = 'sheen.practicePassed', MISSES = 'sheen.scaleMisses';
+  const BAR = {0: 0, 2: 2, 3: 3, 4: 4, 6: 2};             // 一小节几拍；6/8 是两个大拍
+  const STREAK = 7, MISSES = 'sheen.scaleMisses';
 
   /* ---------- 设置 ---------- */
-  const set = {keys: [0], types: ['major'], hands: 'r', octaves: '1', dir: 'ud', bpm: 80, beats: '2/1', rhythm: 'beat', show: 'key', sound: 'off', goal: 'each', times: '3', pass: STREAK};
+  const set = {keys: [0], types: ['major'], hands: 'r', octaves: '1', dir: 'ud', bpm: 80, beats: '2/1', rhythm: 'beat', meter: '0', show: 'key', sound: 'off', goal: 'each', times: '3', pass: STREAK};
   const query = new URLSearchParams(location.search), locked = query.has('keys'), STORE = 'sheen.scalePractice';
   let teacher = !locked && query.get('for') === 'teacher';
+  const fromTask = locked && Boolean(K.task.page);
   const clean = from => {
     const many = (value, ok) => [...new Set(String(value).split(','))].filter(ok);
     const keys = many(from.keys, k => /^\d+$/.test(k) && k < 12).map(Number).sort((a, b) => a - b), types = many(from.types, t => Object.hasOwn(S.TYPES, t));
@@ -42,13 +46,16 @@
   };
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { /* 用默认设置 */ }
-  clean(locked ? {show: stored.show, sound: stored.sound, goal: 'check', ...Object.fromEntries(query)} : stored);
-  const store = () => { try { localStorage.setItem(STORE, JSON.stringify(locked ? {...stored, show: set.show, sound: set.sound} : set)); } catch { /* 不保存 */ } };
+  clean(locked ? {sound: stored.sound, goal: 'check', ...Object.fromEntries(query)} : stored);
+  const wanted = set.bpm;               // 老师要求的速度
+  const store = () => { try { localStorage.setItem(STORE, JSON.stringify(locked ? {...stored, sound: set.sound} : set)); } catch { /* 不保存 */ } };
 
   const dirText = d => (set.hands === 'c' ? OUTWARD : CHOICES.dir)[d];
   const free = () => set.rhythm === 'free';
+  const beatSign = () => set.meter === '6' ? '♩.' : '♩';
   const handText = () => `${CHOICES.hands[set.hands]} · ${set.octaves} 个八度 · ${dirText(set.dir)}`;
-  const paceText = () => free() ? CHOICES.rhythm.free : `♩ = ${set.bpm} · ${CHOICES.beats[set.beats]}`;
+  const beatsText = () => `${set.meter > 0 ? CHOICES.meter[set.meter] + ' · ' : ''}${CHOICES.beats[set.beats]}`;
+  const paceText = () => free() ? CHOICES.rhythm.free : `${beatSign()} = ${set.bpm} · ${beatsText()}`;
   function titleText() {
     const names = set.types.map(t => S.TYPES[t].name).join('、');
     if (set.keys.length === 12) return `12 个${names}`;
@@ -104,10 +111,13 @@
     for (const name of Object.keys(CHOICES)) box(name).replaceChildren(...Object.entries(CHOICES[name])
       .filter(([id]) => !(name === 'octaves' && set.hands === 'c' && id > 2) && (name !== 'hands' || (id === 'p' || id === 'c') === both()))
       .sort(([x], [y]) => name === 'beats' ? pace(x) - pace(y) : 0)
-      .map(([id, label]) => chip(name === 'dir' ? dirText(id) : SHORT[name]?.[id] || label, set[name] === id, () => { set[name] = id; if (name === 'sound') wakeSound(); }, name === 'dir' ? undefined : label)));
+      .map(([id, label]) => chip(name === 'dir' ? dirText(id) : SHORT[name]?.[id] || label, set[name] === id, () => {
+        set[name] = id; if (name === 'sound') wakeSound();
+        if (name === 'meter' && id === '6' && pace(set.beats) % 3) set.beats = '1/3';      // 6/8 一个大拍里是三个八分音符
+      }, name === 'dir' ? undefined : label)));
     const total = combos().length;
     box('pass').replaceChildren(...[3, 5, 7, 10, 12, 20].filter(n => n < total).concat(total).map(n => chip(String(n), goal() === n, () => { set.pass = n; })));
-    $('bpm').closest('.row').hidden = free(); row('beats', !free());
+    $('bpm').closest('.row').hidden = free(); row('beats', !free()); row('meter', !free()); $('beatSign').textContent = beatSign();
     box('goal').hidden = !teacher || total < 2; row('pass', byCheck()); row('times', !byCheck());
     $('credit').hidden = set.sound === 'off';
     $('bpm').value = set.bpm;
@@ -123,12 +133,6 @@
       $('link').textContent = url.replace(/^https?:\/\//, '') || '请选主音';
       if (url) $('link').href = url; else $('link').removeAttribute('href');
     }
-    if (locked) {
-      const many = total > 3 && set.keys.length < 12;
-      $('title').textContent = many ? `${total} 个音阶` : titleText();
-      $('titleList').textContent = many ? titleText() : ''; $('titleList').hidden = !many;
-      $('intro').textContent = `${handText()} · ${paceText()}`; $('assignedGoal').textContent = '目标：' + goalText();
-    }
     if (focus && index >= 0) focus.querySelectorAll('button')[index]?.focus();
     thumbs();
   }
@@ -138,13 +142,11 @@
   $('faster').addEventListener('click', () => setBpm(Math.min(200, set.bpm + 5)));
   $('allKeys').addEventListener('click', () => { set.keys = set.keys.length === 12 ? [] : [...Array(12).keys()]; store(); drawSetup(); });
   $('morePanel').addEventListener('toggle', thumbs); addEventListener('resize', thumbs); document.fonts?.ready.then(thumbs);
-  $('options').hidden = $('mode').hidden = locked; $('assigned').hidden = !locked;
-  $('soundRow').hidden = !navigator.requestMIDIAccess;
 
   /* ---------- 教师模式：选好就有链接，不用账号 ---------- */
   function assignment() {
-    const pace = free() ? {} : {bpm: set.bpm, beats: set.beats}, last = byCheck() ? {goal: 'check', pass: goal()} : {goal: 'each', times: set.times};
-    const all = {keys: set.keys, types: set.types, hands: set.hands, octaves: set.octaves, dir: set.dir, rhythm: set.rhythm, ...pace, ...last};
+    const pace = free() ? {} : {bpm: set.bpm, beats: set.beats, ...(set.meter > 0 ? {meter: set.meter} : {})}, last = byCheck() ? {goal: 'check', pass: goal()} : {goal: 'each', times: set.times};
+    const all = {keys: set.keys, types: set.types, hands: set.hands, octaves: set.octaves, dir: set.dir, rhythm: set.rhythm, ...pace, ...last, ...(set.show === 'key' ? {} : {show: set.show})};
     return location.origin + location.pathname + '?' + Object.entries(all).map(([k, v]) => `${k}=${v}`).join('&');
   }
   $('copy').addEventListener('click', async () => {
@@ -152,8 +154,6 @@
     catch { prompt('复制这个链接', assignment()); }
     setTimeout(() => { $('copy').textContent = '复制链接'; }, 2000);
   });
-  // 老师的目标用深色按钮，放在最右边
-  if (locked && set.goal === 'check') { $('startPractice').after($('startCheck')); $('startCheck').className = 'btn'; $('startPractice').className = 'link'; }
 
   /* ---------- 指法速查 ---------- */
   let shown = 'major';
@@ -175,87 +175,34 @@
   $('closeFingers').addEventListener('click', () => $('fingers').close());
   $('fingers').addEventListener('click', e => { if (e.target === $('fingers')) $('fingers').close(); });      // 点弹窗外面也关
 
-  /* ---------- 电钢琴（Web MIDI：电脑的 Chrome / Edge；iPhone、iPad 不支持） ---------- */
-  let access = null, denied = false, piano = false, audio = null;
-  const wakeAudio = () => { audio ||= new (window.AudioContext || window.webkitAudioContext)(); return audio.resume(); };
-  function wakeSound() { if (set.sound === 'on') { wakeAudio(); PianoSound.load(audio); } else PianoSound.silence(); }
-  const down = new Set();
-  function onMidi({data, timeStamp}) {
-    R.forward({data, timeStamp});
-    const [status, midi, velocity] = data, kind = status & 0xf0;
-    if (set.sound === 'on' && audio) PianoSound.play(data);
-    if (kind === 0x90 && velocity > 0) { down.add(midi); played(midi, timeStamp || performance.now()); }
-    else if (kind === 0x80 || kind === 0x90) { down.delete(midi); drawKeysDown(); }
-  }
-  function ports() {
-    const inputs = [...access.inputs.values()].filter(i => i.state !== 'disconnected');
-    inputs.forEach(i => { i.onmidimessage = onMidi; });
-    plugged(inputs.length > 0);
-  }
-  function plugged(on) {
-    const had = piano; piano = on;
-    showMidi();
-    if (run && had !== piano) begin(run.combo);        // 中途插上或拔掉电钢琴
-  }
-  async function connect() {
-    if (access || R.receiving || !navigator.requestMIDIAccess) return showMidi();
-    try { access = await navigator.requestMIDIAccess(); denied = false; access.onstatechange = ports; ports(); } catch { denied = true; showMidi(); }
-  }
-  function showMidi() {
-    $('midi').classList.toggle('on', piano && (!R.receiving || R.steady)); R.ready(piano);
-    $('midi').lastElementChild.textContent = R.receiving ? R.label : piano ? '电钢琴已连接' : navigator.requestMIDIAccess ? (access ? '没找到电钢琴' : '连接电钢琴') : '跟着节拍器练';
-    const hint = R.receiving ? R.hint : piano ? '' : !navigator.requestMIDIAccess ? '这个浏览器接不了电钢琴。琴连着电脑时，在电脑上点「用手机或 iPad 看」，扫码就能用；也可以只跟着节拍器练。'
-      : denied ? '浏览器没有允许使用 MIDI：点地址栏左边的图标，允许后刷新。' : access ? '用 USB 线把电钢琴连到电脑，打开电源，会自动认出来。' : '';
-    $('midiHint').textContent = hint; $('midiHint').hidden = !hint || teacher;
-  }
-  $('midi').addEventListener('click', connect);
-  // 用手机或 iPad 看（shared/remote.js）：扫码过来的，琴键由电脑传来
-  if (R.receiving) R.receive({
-    message: onMidi, change() { if (!R.steady) down.clear(); plugged(R.on); },
-    settings(from) { if (locked || run) return; clean({...from, show: set.show, sound: set.sound}); store(); drawSetup(); }
+  /* ---------- 电钢琴、屏幕琴键、声音、节拍器 ---------- */
+  // 点屏幕、按电脑键盘时一定出声；接电钢琴时，由学生决定要不要电脑出声
+  const loadSound = () => { K.wake(); PianoSound.load(K.audio); };
+  function wakeSound() { if (set.sound === 'on' || !piano.on) loadSound(); else PianoSound.silence(); }
+  const piano = K.piano({
+    raw: (data, how) => { if (how !== 'midi') loadSound(); if (K.audio && (how !== 'midi' || set.sound === 'on')) PianoSound.play(data); },
+    press: played, release: () => drawKeysDown(),
+    settings(from) { if (locked || run) return; clean({...from, show: set.show, sound: set.sound}); store(); drawSetup(); },
+    change(moved) { showMidi(); if (moved && run) { follow = false; begin(run.combo); } }        // 中途插上或拔掉电钢琴
   });
-  else R.setup({settings: () => set, start: wakeSound, passed: markPassed});
-  // 以前允许过就直接连上，不用再点
-  if (!R.receiving) navigator.permissions?.query({name: 'midi'}).then(p => { if (p.state === 'granted') connect(); }).catch(() => {});
-
-  /* ---------- 节拍器：不分强弱拍，一直响；小球像钟摆，摆到两头时正好是拍点 ---------- */
-  let clock = null;                     // clock：{origin 某一拍的时刻, beat 一拍几毫秒, next 下一个要排的拍}
-  const lag = () => (audio.outputLatency || audio.baseLatency || 0) * 1000;   // 声音从喇叭出来的延迟
-  function click(at) {
-    const o = audio.createOscillator(), g = audio.createGain(), t = Math.max(audio.currentTime, audio.currentTime + (at - performance.now() - lag()) / 1000);
-    o.frequency.value = 1100;
-    g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .06);
-    clock.queued = [...clock.queued.filter(q => q.at > performance.now()), {at, g}];
+  let asked = false;                    // 按过「连接电钢琴」才说怎么连
+  function showMidi() {
+    $('midi').classList.toggle('on', piano.steady); R.ready(piano.on);
+    $('midi').lastElementChild.textContent = piano.label;
+    const hint = asked || R.receiving ? piano.hint : '';
+    $('midiHint').textContent = hint; $('midiHint').hidden = !hint || teacher;
+    $('soundToggle').hidden = !piano.on; $('soundToggle').setAttribute('aria-pressed', set.sound === 'on');
+    keyboard?.labels();
   }
-  function tick() {                     // 只提前排 0.12 秒，这样学生一按键就能改拍点
-    if (!clock) return;
-    while (clock.origin + clock.next * clock.beat < performance.now() + 120 + lag()) click(clock.origin + clock.next++ * clock.beat);
-  }
-  function swing(mine) {
-    if (clock !== mine) return;
-    const phase = (performance.now() - clock.origin) / clock.beat;
-    $('ball').style.left = (1 - Math.cos(Math.PI * phase)) * 50 + '%';
-    requestAnimationFrame(() => swing(mine));
-  }
-  function startClock() {
-    const beat = 60000 / set.bpm;
-    if (clock?.beat === beat) return;
-    stopClock();
-    clock = {beat, origin: performance.now() + 300, next: 0, queued: []};
-    clock.timer = setInterval(tick, 25); swing(clock);
-  }
-  function stopClock() { if (!clock) return; clearInterval(clock.timer); clock.queued.forEach(q => q.g.disconnect()); clock = null; }
-  // 学生的第一个音就是拍点：节拍器从这里接着走
-  function alignClock(t) {
-    clock.queued.forEach(q => { if (q.at > t) q.g.disconnect(); });
-    const n = Math.round((t - clock.origin) / clock.beat);
-    clock.origin = t - n * clock.beat; clock.next = n + 1; clock.queued = [];
-    tick();
-  }
+  let keyboard = null;
+  $('midi').addEventListener('click', () => { asked = true; piano.connect(); });
+  $('soundToggle').addEventListener('click', () => { set.sound = set.sound === 'on' ? 'off' : 'on'; store(); wakeSound(); drawSetup(); });
+  if (!R.receiving) R.setup({settings: () => set, start: wakeSound, passed: () => { if (fromTask) K.task.markPassed(); }});
+  const beat = K.metronome($('ball'));
 
   /* ---------- 键盘 ---------- */
   let keyEls = {}, shift = 0;
+  keyboard = K.screen({host: $('keys'), piano, shift: () => shift});
   function drawKeys(hands, withFingers) {
     const all = Object.values(hands).flat().map(n => n.midi);
     let low = Math.min(...all), high = Math.max(...all);
@@ -276,10 +223,16 @@
       for (const hand of ['r', 'l']) if (fingers[m]?.[hand]) {
         const label = document.createElement('span'); label.className = both ? hand : ''; label.textContent = fingers[m][hand]; el.append(label);
       }
-      keyEls[m] = el; return el;
+      el.dataset.midi = m; keyEls[m] = el; return el;
     }));
   }
-  function drawKeysDown() { for (const [m, el] of Object.entries(keyEls)) el.classList.toggle('on', down.has(Number(m) + shift)); }
+  function drawKeysDown() { for (const [m, el] of Object.entries(keyEls)) el.classList.toggle('on', piano.down.has(Number(m) + shift)); }
+  // 电脑键盘的字母跟着弹到哪里走
+  function reach(at) {
+    const soon = Object.values(lines.hands).map(notes => { const list = notes.slice(at, at + 5).map(n => n.midi + shift); while (Math.max(...list) - Math.min(...list) > 5) list.pop(); return list; });
+    if (soon.length > 1) keyboard.two(...Object.keys(lines.hands).map((h, i) => [h, soon[i]]).sort(([a], [b]) => a < b ? -1 : 1).map(x => x[1]));
+    else keyboard.one(Object.values(lines.hands)[0].map(n => n.midi + shift), soon[0]);
+  }
 
   /* ---------- 一遍练习 ---------- */
   /* run.state：wait 等第一个音 / play 正在弹 / rest 弹对了，马上换下一个。手不用离开琴：
@@ -287,9 +240,10 @@
      练习的顺序：每个调连对 times 遍才换；弹错过的调排到最后再考一遍；全部弹过关就完成。
      queue 是还没过关的调，count 是现在这个调连对了几遍。以前老弹错的调，下次先练。 */
   const REST = 1300, READ = 2200;          // 有不够准的音时多停一会儿，看清箭头
-  let run = null, mode = 'practice', queue = [], at = 0, streak = 0, retry = null, timers = [], lastNote = -1e9, lastMidi = 0;
+  let run = null, mode = 'practice', queue = [], at = 0, streak = 0, retry = null, timers = [];
   const pressed = {};                   // 每个键最近一次按下的时刻
-  let finished = false, count = 0, slipped = new Set(), review = new Set(), missed = new Map(), total = 0;
+  let follow = false;                   // 跟着节拍器在别的琴上弹，系统听不到，由学生自己判断
+  let score = K.tally(), count = 0, slipped = new Set(), review = new Set(), missed = new Map(), total = 0;
   const id = c => `${c.type}-${c.pc}-${set.hands}`;
   let misses = {};
   try { misses = JSON.parse(localStorage.getItem(MISSES)) || {}; } catch { /* 没有记录 */ }
@@ -301,14 +255,34 @@
   const paint = (...args) => staff?.paint(...args);
   ScaleStaff.slide($('staff'));
   const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
-  function show(id) { for (const s of ['setup', 'play']) $(s).hidden = s !== id; $('foot').hidden = id !== 'setup'; $('mode').hidden = locked || id !== 'setup'; if (id === 'setup') thumbs(); scrollTo(0, 0); }
+  function show(id) { for (const s of ['setup', 'play', 'done']) $(s).hidden = s !== id; $('foot').hidden = id !== 'setup'; $('mode').hidden = locked || id !== 'setup'; if (id === 'setup') thumbs(); scrollTo(0, 0); }
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
-  function stop() { clearTimers(); stopClock(); run = null; if (set.sound === 'off') audio?.suspend(); }
+  function stop() { clearTimers(); beat.stop(); run = null; if (set.sound === 'off') K.sleep(); }
   function setState(state) { run.state = state; $('play').dataset.state = state; }
   function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   function button(label, act, quiet) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (quiet ? ' quiet' : ''); b.textContent = label; b.addEventListener('click', act); return b; }
-  const leave = () => button('结束', () => { stop(); $('progress').replaceChildren(); $('barTitle').textContent = '音阶练习'; show('setup'); }, true);
+  const leave = () => button('结束', finishAll, true);
+  // 离开练习：弹过就看成绩，没弹过直接回去
+  function finishAll() {
+    const combo = run?.combo; stop(); $('progress').replaceChildren(); $('barTitle').textContent = '音阶练习'; $('toast').hidden = true;
+    if (score.empty && !locked) return show('setup');
+    if (score.empty) return begin(combo || combos()[0]);
+    results('');
+  }
+  // passed：达标时写的话
+  function results(passed, tick) {
+    $('barTitle').textContent = '音阶练习'; $('doneTitle').textContent = passed || '练习结果'; $('doneTitle').className = passed ? 'good' : '';
+    $('ticked').textContent = tick ? '任务已自动勾选' : ''; $('ticked').hidden = !tick;
+    K.report(score);
+    const weak = score.wrong.map(row => row.combo), acts = [];
+    if (fromTask && tick) { const back = document.createElement('a'); back.className = 'btn'; back.id = 'backToTasks'; back.href = K.task.page; back.textContent = '返回任务清单'; acts.push(back); }
+    else if (weak.length && combos().length > 1) acts.push(button('只练弹错的', () => startPractice(weak)));
+    acts.push(button('再来一遍', () => again(), acts.length > 0));
+    if (!locked) acts.push(button('返回设置', () => show('setup'), true));
+    $('doneActs').replaceChildren(...acts); show('done'); acts[0].focus({preventScroll: true});
+  }
+  const again = () => mode === 'practice' ? startPractice() : startCheck();
   function streakBar(host, n) { host.replaceChildren(...Array.from({length: goal()}, (_, i) => { const e = document.createElement('i'); e.className = i < n ? 'on' : ''; return e; })); }
   // 弹完后每个音旁边的记号：绿点 准，箭头 早晚，叉 弹错，圈 漏弹
   function gradeOf(hand, i) {
@@ -335,7 +309,7 @@
   function camera() {
     if (run?.state === 'play') {
       const now = performance.now();
-      const at = free() ? lead.at + Math.min(1, (now - lead.t) / lead.gap) : Math.min((now - run.start) / run.step, piano ? lead.at + 2 : Infinity);
+      const at = run.free ? lead.at + Math.min(1, (now - lead.t) / lead.gap) : Math.min((now - run.start) / run.step, follow ? Infinity : lead.at + 2);
       lead.seen = Math.max(lead.seen, Math.min(run.length - 1, at));
     }
     return staff.xOf(lead.seen);
@@ -347,10 +321,10 @@
     verdict = null; shift = 0;
     const hands = S.build({type, pc, hands: set.hands, octaves: Number(set.octaves), dir: set.dir}), sig = S.signature(type, pc);
     const marks = Object.fromEntries(Object.entries(hands).map(([h, notes]) => [h, S.accidentals(notes, sig, set.show)]));
-    lines = {hands, marks, key: set.show === 'acc' || !sig.sharps ? '' : sig.key, size: S.TYPES[type].steps.length};
+    lines = {hands, marks, key: set.show === 'acc' || !sig.sharps ? '' : sig.key, size: S.TYPES[type].steps.length, bar: free() ? 0 : BAR[set.meter] * pace(set.beats)};
     $('play').classList.toggle('exam', exam); $('play').classList.toggle('two', !exam && Boolean(hands.r && hands.l));
-    $('scaleName').textContent = S.title(type, pc); $('scaleMeta').textContent = free() ? `${handText()} · ${paceText()}` : `${handText()} · ${CHOICES.beats[set.beats]}`;
-    $('speed').hidden = $('swing').hidden = free(); $('speedNow').textContent = `♩ = ${set.bpm}`; $('speedDown').disabled = set.bpm <= slowest; $('speedUp').disabled = set.bpm >= 200;
+    $('scaleName').textContent = S.title(type, pc); $('scaleMeta').textContent = [handText(), free() ? CHOICES.rhythm.free : beatsText(), ...(locked ? [`目标${free() ? '' : ` ${beatSign()} = ${wanted}`} ${goalText()}`] : [])].join(' · ');
+    $('speed').hidden = $('swing').hidden = free(); $('speedNow').textContent = `${beatSign()} = ${set.bpm}`; $('speedDown').disabled = set.bpm <= 30; $('speedUp').disabled = set.bpm >= 200;
     $('result').replaceChildren();
     show('play');
     drawKeys(hands, !exam);
@@ -359,16 +333,16 @@
     clearTimers();
     const exam = mode === 'check' && !retry;
     run = {combo, notes: []};
-    prepare(combo, exam); setState('wait'); if (!exam) { drawStaff(); lookAt(0, true); }
+    prepare(combo, exam); setState('wait'); reach(0); showMidi(); if (!exam) { drawStaff(); lookAt(0, true); }
     if (mode === 'check') { $('barTitle').textContent = '随机抽查'; $('progress').className = 'streak'; streakBar($('progress'), streak); }
     else { $('barTitle').textContent = '音阶练习'; drawCount(); }
     const [a, b] = set.beats.split('/').map(Number);
     run.step = 60000 / set.bpm * a / b;
     run.hands = Object.values(lines.hands).map(notes => notes.map(n => n.midi)); run.length = run.hands[0].length; run.free = free();
-    say([['', piano ? '弹第一个音就开始' : free() ? '按自己的速度弹' : '按「开始」，跟着蓝色的音弹']]);
+    say([['', follow ? free() ? '按自己的速度弹' : '跟着蓝色的音弹' : '弹第一个音就开始']]);
     waitButtons();
-    if (free()) stopClock();
-    wakeAudio().then(() => { if (run && !free()) startClock(); });
+    if (free()) beat.stop(); else beat.start(set.bpm, BAR[set.meter]);
+    const mine = run; K.wake().then(() => { if (run === mine && run.state === 'wait') waitButtons(); });      // 出得了声以后，收起「打开声音」
     wakeSound();
   }
   const need = () => review.has(id(run.combo)) ? 1 : Number(set.times);
@@ -379,21 +353,23 @@
   }
   function waitButtons() {
     const skip = mode === 'practice' && queue.length > 1 ? [button('跳过', () => { count = 0; queue.push(queue.shift()); begin(queue[0]); }, true)] : [];
-    const start = piano ? [] : free() ? [button('弹完了', followed)] : [button('开始', () => go(performance.now()))];
-    const back = document.createElement('a'); back.className = 'btn'; back.id = 'backToTasks'; back.href = page; back.textContent = '返回任务清单';
-    const check = mode === 'practice' && finished && locked && set.goal === 'check' ? [button('随机抽查', startCheck)] : [];
-    $('acts').replaceChildren(...(finished && fromTask ? [back] : []), ...check, ...start, ...skip, leave());
+    const start = piano.on ? [] : !follow ? [button('在别的琴上弹', () => { follow = true; begin(run.combo); if (!free()) go(performance.now() + 60); }, true)]
+      : free() ? [button('弹完了', followed)] : [button('开始', () => go(performance.now()))];
+    const sound = !free() && !K.loud ? [button('打开声音', () => K.wake().then(() => { if (run?.state === 'wait') waitButtons(); }))] : [];
+    $('acts').replaceChildren(...sound, ...start, ...skip, ...(locked && score.empty ? [] : [leave()]));
   }
   // 第一个音：从这里开始算时间
-  function go(t) {
-    if (!clock && !free()) return;
-    clearTimers(); if (clock) alignClock(t);
+  function go(t, how) {
+    if (!beat.on && !run.free && !free()) return;
+    clearTimers(); run.free = free() || how === 'point';        // 用鼠标点着弹：只看音，不看节奏
+    if (run.free) beat.stop(); else { beat.start(set.bpm, BAR[set.meter]); beat.align(t); }
+    $('swing').hidden = run.free;
     const again = Boolean(verdict), exam = $('play').classList.contains('exam');
     verdict = null; run.notes = []; run.ending = false; run.start = t; setState('play');
     lead = {at: 0, t, gap: 1200, seen: 0};
     $('result').replaceChildren(); $('toast').hidden = true;
     if (!exam) { if (again) { drawKeys(lines.hands, true); drawStaff(); } lookAt(0, true); ScaleStaff.track(camera); }
-    if (piano) return later(watch, 200);
+    if (!follow) return later(watch, 200);
     for (let i = 0; i < run.length; i++) later(() => arrive(i), t + i * run.step - performance.now());
     later(finish, t + (run.length - .5) * run.step + 200 - performance.now());
   }
@@ -405,35 +381,34 @@
   function judgeNow(now = performance.now()) { return Judge.judge({...run, now}); }
   // 停下来很久，或者早该弹完了：给结果，等学生重弹
   function watch() { if (run?.state !== 'play') return; if (judgeNow().over) return finish(); later(watch, 200); }
-  function played(midi, t) {
-    const gap = t - lastNote;
+  function played(midi, t, gap, how) {
     drawKeysDown();
-    if (gap < 30 && midi === lastMidi) return;               // 同一台琴有两个 MIDI 端口时，会收到两遍
-    lastNote = t; lastMidi = midi; pressed[midi] = t;
-    if (!run || !piano || run.state === 'rest') return;
+    pressed[midi] = t;
+    if (!run || run.state === 'rest') return;
+    if (follow) { if (run.state !== 'wait') return; follow = false; }
     const tonic = midi % 12 === run.hands[0][0] % 12;
     if (run.state === 'wait') {
       // 重弹时要从主音开始，免得上一遍没弹完的音被当成新的一遍
-      if ((!clock && !free()) || (verdict && (!tonic || gap < 300))) return;
-      go(t);
-    } else if (!$('play').classList.contains('exam') && tonic && restarted(midi, t)) { if (!retry) slip(run.combo); go(t); }
+      if (verdict && (!tonic || gap < 300)) return;
+      go(t, how);
+    } else if (!$('play').classList.contains('exam') && tonic && restarted(midi, t)) { if (!retry) slip(run.combo); record(judgeNow(t), true); go(t, how); }
     run.notes.push({midi, t});
     const j = judgeNow(t);
     if (j.ended && !run.ending) { run.ending = true; later(finish, 350); }     // 全弹完了，不用等到点
     if ($('play').classList.contains('exam')) return;
     shift = j.shift; drawKeysDown();
-    const near = Math.max(0, j.at);
+    const near = Math.max(0, j.at); reach(near);
     if (near > lead.at) lead = {...lead, at: near, t, gap: lead.at ? lead.gap * .7 + Math.min(1500, t - lead.t) * .3 : t - lead.t};
     j.items.forEach((item, i) => { if (Math.abs(i - near) > 2) return;
       for (const [hand, notes] of Object.entries(lines.hands)) {
-        const midi = notes[i].midi + shift, hit = midi in item.hits, holding = down.has(midi) && item.hits[midi] === pressed[midi];      // 顶点前后有同一个音，只亮现在按着的那个
+        const midi = notes[i].midi + shift, hit = midi in item.hits, holding = piano.down.has(midi) && item.hits[midi] === pressed[midi];      // 顶点前后有同一个音，只亮现在按着的那个
         paint(i, hand, item.wrong.length && !hit ? 'bad' : holding ? 'now' : '');
       } });
   }
   // 弹到一半从主音重来：现在不该弹主音，而且前面已经有错（自由速度时不用有错）
   function restarted(midi, t) {
     const j = judgeNow(t), near = Math.max(0, j.at);
-    if (!run.hands.some(h => h[0] === midi - j.shift) || !free() && !j.items.some(x => x.state === 'wrong' || x.state === 'missed')) return false;
+    if (!run.hands.some(h => h[0] === midi - j.shift) || !run.free && !j.items.some(x => x.state === 'wrong' || x.state === 'missed')) return false;
     return ![near - 1, near, near + 1, near + 2].some(i => j.items[i]?.missing.includes(midi));
   }
 
@@ -443,6 +418,16 @@
     return verdict.items.every(x => x.grade !== 'bad') ? [['time', '黄色太多']] : [];
   }
   // 谱子先停在哪里：第一个红的，没有红就第一个黄的
+  // 记进成绩：每一步哪个音错了。partly：弹到一半重来的，只算弹到的
+  function record(j, partly) {
+    const {type, pc} = run.combo, items = partly || j.halted ? j.items.slice(0, j.at + 1) : j.items;
+    const steps = items.map((x, i) => {
+      if (x.grade !== 'bad') return [];
+      const lost = [...new Set(Object.values(lines.hands).map(notes => notes[i]).filter(n => x.missing.includes(n.midi + j.shift)).map(n => S.pretty(n.letter + n.acc)))];
+      return lost.length ? lost : [x.wrong.length ? '多碰了音' : '节奏'];
+    });
+    score.add(id(run.combo), S.title(type, pc), steps, !partly && j.passed, run.combo);
+  }
   function firstMark() {
     const {items} = verdict, bad = items.findIndex(x => x.grade === 'bad');
     return bad >= 0 ? bad : Math.max(0, items.findIndex(x => x.grade === 'fair'));
@@ -451,8 +436,8 @@
   function finish() {
     if (run?.state !== 'play') return;
     clearTimers();
-    if (!piano) return followed();
-    verdict = judgeNow(); shift = verdict.shift;
+    if (follow) return followed();
+    verdict = judgeNow(); shift = verdict.shift; record(verdict);
     if (verdict.passed) pass(); else fail(run.combo);
   }
   function rest(then) { setState('rest'); $('acts').replaceChildren(leave()); later(then, verdict?.fair ? READ : REST); }
@@ -470,7 +455,7 @@
   function counted() {
     const combo = run.combo, key = id(combo), times = need();
     count++; drawCount();
-    if (count < times) { if (piano) say([['good', `弹对了 · 连对 ${count} / ${times}`]]); return onward(combo); }
+    if (count < times) { if (!follow) say([['good', `弹对了 · 连对 ${count} / ${times}`]]); return onward(combo); }
     queue.shift();
     if (slipped.has(key) && total > 1) { slipped.delete(key); review.add(key); queue.push(combo); }    // 弹错过：最后再考一遍
     else if (!missed.has(key)) remember(combo, -1);
@@ -480,10 +465,10 @@
   }
   // 没接电钢琴时听不到第一个音：只点一次「开始」，以后隔四拍自动接着走，手不用离开琴
   function onward(combo) {
-    if (piano) return rest(() => begin(combo));
+    if (!follow) return rest(() => begin(combo));
     begin(combo); if (free()) return;
     say([['', '四拍后接着弹']]);
-    const t = clock.origin + (Math.floor((performance.now() - clock.origin) / clock.beat) + 5) * clock.beat;
+    const t = beat.after(4);
     later(() => go(t), t - performance.now());
   }
   // 记下弹错的调；练习时这个调从头数遍数
@@ -523,54 +508,41 @@
     }, true), leave());
   }
   function next() { at++; if (at >= queue.length) { queue = shuffle(combos()); at = 0; } begin(queue[at]); }     // 抽查的下一个
-  // 练习时直接改速度，从头数遍数。老师布置的不能比要求的慢
-  const slowest = locked ? set.bpm : 30;
+  // 练习时直接改速度，从头数遍数。老师布置的也可以先放慢，回到老师的速度才算达标
   function speed(change) {
-    set.bpm = Math.max(slowest, Math.min(200, set.bpm + change)); store(); drawSetup();
+    set.bpm = Math.max(30, Math.min(200, set.bpm + change)); store(); drawSetup();
     if (!run) return;
-    if (mode === 'practice') startPractice(); else startCheck();
+    if (mode === 'practice') startPractice(practising, true); else startCheck(true);
   }
   $('speedDown').addEventListener('click', () => speed(-5)); $('speedUp').addEventListener('click', () => speed(5));
-  function startPractice(list = combos()) {
-    mode = 'practice'; retry = null; count = 0; slipped = new Set(); review = new Set(); missed = new Map(); total = list.length; finished = false;
+  // keep：接着算同一份成绩
+  let practising = combos();
+  function startPractice(list = combos(), keep) {
+    practising = list; if (keep !== true) score = K.tally();
+    mode = 'practice'; retry = null; count = 0; slipped = new Set(); review = new Set(); missed = new Map(); total = list.length;
     queue = [...list].sort((a, b) => (misses[id(b)] || 0) - (misses[id(a)] || 0));
     begin(queue[0]);
   }
-  const startCheck = () => { mode = 'check'; finished = false; streak = 0; retry = null; missed = new Map(); queue = shuffle(combos()); at = 0; begin(queue[0]); };
+  function startCheck(keep) { if (keep !== true) score = K.tally(); mode = 'check'; streak = 0; retry = null; missed = new Map(); queue = shuffle(combos()); at = 0; begin(queue[0]); }
 
   /* ---------- 达标 ---------- */
-  const task = new URLSearchParams(location.hash.slice(1)), page = task.get('page');
-  const fromTask = locked && /^\/students\/[0-9a-f]{32}\/$/.test(page || '') && /^[\w./-]{1,100}$/.test(task.get('lesson') || '') && /^\d{1,2}$/.test(task.get('task') || '');
-  if (fromTask) $('homeLink').href = page;
-  let toastTimer = 0;
-  function toast(text, more) {
-    $('toast').firstElementChild.textContent = text; $('ticked').textContent = more; $('ticked').hidden = !more; $('toast').hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
-  }
-  // 只在这台设备上记一笔；学员页（dashboard-tasks.js）看到后勾选并同步
-  function markPassed() {
-    if (!fromTask) return;
-    try {
-      const all = JSON.parse(localStorage.getItem(PASSED)) || {};
-      all[`${page}|${task.get('lesson')}|${task.get('task')}`] = Date.now();
-      localStorage.setItem(PASSED, JSON.stringify(all));
-    } catch { /* 存不了就由学生自己勾 */ }
-  }
-  // 达标：只轻轻提醒一下，留在原来的页面，可以接着弹或者提速
+  if (fromTask) $('homeLink').href = K.task.page;
   function complete() {
-    const each = mode === 'practice', reached = !locked || (each ? set.goal === 'each' && total === combos().length : set.goal === 'check');
-    const tick = fromTask && piano && reached;
-    if (tick) { markPassed(); R.passed(); }
-    toast(!piano ? '这一轮练完了' : each ? '熟练度已掌握' : '抽查已通过', tick ? '任务已自动勾选' : '');
-    const onward = () => { if (each) startPractice(); else startCheck(); finished = piano; waitButtons(); };
-    if (piano) rest(onward); else onward();
+    const each = mode === 'practice', reached = !locked || (each ? set.goal === 'each' && practising.length === combos().length : set.goal === 'check'), slow = locked && !free() && set.bpm < wanted;
+    if (follow) { K.toast('这一轮练完了'); return again(); }
+    const tick = fromTask && piano.on && reached && !slow;
+    if (tick) K.task.markPassed();
+    const title = slow ? `弹对了，再加快到 ${beatSign()} = ${wanted}` : each ? practising.length < combos().length ? '弹错的都练好了' : '熟练度已掌握' : '抽查已通过';
+    rest(() => { stop(); $('progress').replaceChildren(); results(title, tick); });
   }
-  $('startPractice').addEventListener('click', async () => { await connect(); startPractice(); });
-  $('startCheck').addEventListener('click', async () => { await connect(); startCheck(); });
+  $('startPractice').addEventListener('click', () => { piano.connect(); startPractice(); });
+  $('startCheck').addEventListener('click', () => { piano.connect(); startCheck(); });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden || !run) return;
     const combo = run.combo; stop(); say([['', '已暂停']]);
     $('acts').replaceChildren(button('继续', () => begin(combo)), leave());
   });
   drawSetup();
+  // 老师布置的：没有首页，直接就是练习页
+  if (locked) { if (byCheck()) startCheck(); else startPractice(); }
 })();

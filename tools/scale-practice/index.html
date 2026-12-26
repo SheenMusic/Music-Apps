@@ -14,22 +14,21 @@
   <meta name="theme-color" content="#121518" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="../../assets/site-visual.css">
   <link rel="stylesheet" href="../../assets/site-glass.css">
-  <link rel="stylesheet" href="../shared/remote.css?v=20261226d">
-  <link rel="stylesheet" href="style.css?v=20261226d">
+  <link rel="stylesheet" href="../shared/remote.css?v=20261227a">
+  <link rel="stylesheet" href="style.css?v=20261227a">
 </head>
 <body>
 <header class="bar">
   <div class="bar-left"><a class="home-link" href="/" id="homeLink"><picture><source srcset="/assets/logo/sheen-logo-white.svg" media="(prefers-color-scheme: dark)"><img src="/assets/logo/sheen-logo.svg" alt="Sheen Yang" width="28" height="28"></picture></a><b id="barTitle">音阶练习</b></div>
   <div class="seg" id="mode" role="group" aria-label="练习或教师模式"></div>
-  <span class="bar-right"><span id="progress"></span><button class="midi" id="midi" type="button"><i></i><span>连接电钢琴</span></button></span>
+  <span class="bar-right"><span id="progress"></span><button class="midi" id="soundToggle" type="button" aria-pressed="false" hidden>电脑发声</button><button class="midi" id="midi" type="button"><i></i><span>连接电钢琴</span></button></span>
 </header>
 
 <main>
+  <p class="hint" id="midiHint" role="status" hidden></p>
   <!-- 设置：所有选项都看得见，不折叠 -->
   <section id="setup">
-    <div class="slot"><p class="note" id="note" hidden>老师可以根据自己的教学需求，设置指定的练习参数，生成链接分享给自己的学生。</p>
-    <p class="note" id="midiHint" hidden></p></div>
-    <div class="assigned" id="assigned" hidden><p class="meta">老师布置</p><h1 id="title"></h1><p class="meta" id="titleList"></p><p class="meta" id="intro"></p><p class="goal" id="assignedGoal"></p></div>
+    <div class="slot"><p class="note" id="note" hidden>选好要求，把链接发给学生</p></div>
     <div class="grid" id="options">
       <section class="card glass">
         <div class="card-head"><h2>主音<small>可多选</small></h2><button class="link" id="allKeys" type="button"></button></div>
@@ -46,7 +45,8 @@
         </section>
         <section class="card glass" aria-label="速度与目标">
           <div class="row"><div class="seg" data-set="rhythm"></div></div>
-          <div class="row"><div class="tempo"><button type="button" id="slower" aria-label="减慢">−</button><label>♩ = <input id="bpm" type="number" inputmode="numeric" min="30" max="200"></label><button type="button" id="faster" aria-label="加快">＋</button></div></div>
+          <div class="row"><div class="tempo"><button type="button" id="slower" aria-label="减慢">−</button><label><span id="beatSign">♩</span> = <input id="bpm" type="number" inputmode="numeric" min="30" max="200"></label><button type="button" id="faster" aria-label="加快">＋</button></div></div>
+          <div class="row"><span>拍号</span><div class="seg" data-set="meter"></div></div>
           <div class="row"><span>每拍</span><div class="seg" data-set="beats"></div><span>个音</span></div>
           <div class="row"><span>连续对</span><div class="seg" data-set="times"></div><span>遍通过</span></div>
           <div class="row"><span>连续对</span><div class="seg" data-set="pass"></div><span>个通过</span></div>
@@ -60,8 +60,17 @@
     <div class="head"><div><h1 id="scaleName"></h1><div class="meta line"><span id="scaleMeta"></span><span class="speed" id="speed"><button type="button" id="speedDown" aria-label="减慢">−</button><b id="speedNow"></b><button type="button" id="speedUp" aria-label="加快">＋</button></span></div></div><div class="swing" id="swing" aria-hidden="true"><i id="ball"></i></div></div>
     <p class="result" id="result" role="status"></p>
     <div class="board" id="board"><div id="staff"></div><p class="legend" id="legend" hidden><span data-sign="left"><i>←</i>早了</span><span data-sign="right"><i>→</i>晚了</span><span data-sign="cross"><i>✕</i>弹错</span><span data-sign="ring"><i>○</i>漏弹</span></p></div>
-    <div class="keys" id="keys" role="img" aria-label="钢琴键盘"></div>
+    <div class="keys" id="keys" role="group" aria-label="钢琴键盘"></div>
     <div class="acts" id="acts"></div>
+  </section>
+
+  <!-- 成绩 -->
+  <section id="done" hidden>
+    <h1 id="doneTitle">练习结果</h1>
+    <p class="score" id="score"></p>
+    <p class="meta" id="doneMeta"></p><p class="ticked" id="ticked" hidden></p>
+    <ul class="errors" id="errors" aria-label="弹错的地方"></ul>
+    <div class="acts" id="doneActs"></div>
   </section>
 
   <!-- 底部：设置页一直看得到 -->
@@ -85,15 +94,16 @@
   </dialog>
 
   <!-- 达标提醒 -->
-  <div class="toast" id="toast" role="status" hidden><b></b><span id="ticked"></span></div>
+  <div class="toast" id="toast" role="status" hidden><b></b><span></span></div>
 </main>
 <noscript><p>音阶练习需要 JavaScript。</p></noscript>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
-<script src="scales.js?v=20261226b"></script>
-<script src="judge.js?v=20261226b"></script>
-<script src="staff.js?v=20261226b"></script>
-<script src="sound.js?v=20261226b"></script>
-<script src="../shared/remote.js?v=20261226d"></script>
-<script src="app.js?v=20261226d"></script>
+<script src="scales.js?v=20261227a"></script>
+<script src="judge.js?v=20261227a"></script>
+<script src="staff.js?v=20261227a"></script>
+<script src="sound.js?v=20261227a"></script>
+<script src="../shared/remote.js?v=20261227a"></script>
+<script src="../shared/kit.js?v=20261227a"></script>
+<script src="app.js?v=20261227a"></script>
 </body>
 </html>
