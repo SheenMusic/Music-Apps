@@ -96,12 +96,44 @@ require('./browser.cjs')().then(async ({open, ok, finish, base, withPiano, ipad}
       await p.evaluate(() => { __access.inputs.clear(); __access.onstatechange(); }); ok('拔掉电钢琴不出错', await p.state('wait') && (await p.text('#midi')).includes('没找到')); ok('这时可以点屏幕', (await key(p, 60).getAttribute('data-letter')) !== null);
       await p.getByRole('button', {name: '结束'}).click(); ok('成绩里有重来的那一遍', (await p.text('#doneMeta')).includes('2 遍'), await p.text('#doneMeta')); await p.getByRole('button', {name: '只练弹错的'}).click(); ok('只练弹错的', await p.state('wait') && (await p.text('#scaleName')).startsWith(from === 55 ? 'G' : 'C'));
     },
+    async 不停手() {         // 弹完一遍不等，接着弹第二、第三遍
+      const p = await open(SCALE + quick.replace('times=1', 'times=3'), {setup: withPiano}); await p.state('wait'); await p.piano(one([...C, ...C, ...C]), 333); ok('音阶连着弹三遍', await p.shown('done', 3000) && (await p.text('#doneMeta')).includes('3 遍，对了 3 遍'), await p.text('#doneMeta') + await p.text('#result'));
+      const c = await open(CHORD + '?keys=0&moves=1451&bpm=120&per=2&goal=each&times=3', {setup: withPiano}); await c.state('wait'); await c.piano([...CHORDS, ...CHORDS, ...CHORDS], 1000); ok('和弦连着弹三遍', await c.shown('done', 3000) && (await c.text('#doneMeta')).includes('3 遍，对了 3 遍'), await c.text('#doneMeta') + await c.text('#result'));
+    },
+    async 老师到学生() {      // 老师随便选，学生打开后的要求要一样，而且看不到别的选项
+      for (const [name, url] of [['音阶', SCALE], ['和弦', CHORD]]) for (let round = 0; round < 6; round++) {
+        const p = await open(url + '?for=teacher'), picked = [];
+        for (const row of await p.locator('#options .row:visible .seg').all()) { const list = row.locator('button'), n = await list.count(); if (n) await list.nth((round * 5 + picked.length * 3) % n).click({timeout: 3000}).catch(() => {}); picked.push(n); }
+        await p.locator('[data-set=types] button, [data-set=moves] button').nth(round).click(); const link = await p.getAttribute('#link', 'href'), mine = await p.evaluate(() => JSON.parse(localStorage.getItem('sheen.scalePractice') || localStorage.getItem('sheen.chordConnection')));
+        const s = await open(link); ok(`${name} 老师的链接直接进练习`, await s.state('wait') && !await s.isVisible('#setup') && !await s.isVisible('#foot') && !await s.isVisible('#mode'));
+        const again = new URL(link).searchParams; ok(`${name} 要求一样 ${link}`, [...again].every(([k, v]) => k === 'goal' || k === 'pass' || String(mine[k]) === v), JSON.stringify(mine));
+        await p.context().close(); await s.context().close();
+      }
+    },
+    async 乱点() {           // 乱点乱按一阵，不能出错
+      for (const [url, setup] of [[SCALE, undefined], [CHORD, undefined], [SCALE, withPiano], [CHORD, withPiano]]) {
+        const p = await open(url, setup ? {setup} : {}); let seed = 7; const random = n => (seed = seed * 16807 % 2147483647) % n;
+        for (let i = 0; i < 220; i++) {
+          const kind = random(10);
+          if (kind < 3) await p.evaluate(k => { const list = [...document.querySelectorAll('main button, header button')].filter(b => b.offsetParent && !b.disabled && b.id !== 'copy' && b.id !== 'share'); list[k % list.length]?.click(); }, random(999));
+          else if (kind < 6) await p.keyboard.press('zxcvbnmq2w3er5t'[random(15)]);
+          else if (setup) await p.evaluate(m => { __send(m, true); setTimeout(() => __send(m, false), 30); }, 40 + random(45));
+          else await p.evaluate(k => { const list = document.querySelectorAll('#keys .key'); list[k % list.length]?.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 1})); dispatchEvent(new PointerEvent('pointerup', {pointerId: 1})); }, random(999));
+        }
+        ok('乱点后页面还在 ' + url, await p.evaluate(() => ['setup', 'play', 'done'].filter(id => !document.getElementById(id).hidden).length === 1));
+      }
+    },
     async 旧链接() {
       for (const [url, sees] of [[SCALE + '?keys=0,2,4,5,7,9,11&types=major&hands=r&octaves=1&dir=ud&bpm=80&beats=2/1&goal=each&times=3', '连对 3 遍'], [SCALE + '?keys=1&types=blues&hands=c&octaves=4&rhythm=rubato', '自由速度'], [CHORD + '?keys=9&mode=minor&moves=14151&hands=r&start=2&hint=name&bpm=60&per=4&goal=each&times=5', '连对 5 遍'], [CHORD + '?keys=99,x&moves=zzz&bpm=9999&start=7', '1–4–5–1'], [SCALE + '?keys=&types=<b>', '个八度']]) {
         const p = await open(url); ok('打开 ' + url, await p.state('wait') && (await p.text('#play .meta')).includes(sees), await p.text('#play .meta'));
       }
     },
     async 深色() { for (const [n, u] of [['音阶', SCALE], ['和弦', CHORD]]) { const p = await open(u, {colorScheme: 'dark'}); await p.waitForTimeout(400); await p.shot(n + '-深色首页'); await p.click('#startPractice, #startEach'); await p.state('wait'); await p.shot(n + '-深色'); } },
+    async 投影仪双手() {
+      for (const url of [SCALE + '?keys=1&types=harmonic&hands=p&octaves=1&meter=6&beats=1/3', SCALE + '?keys=11&types=major&hands=c&octaves=2', CHORD + '?keys=1&moves=16251&goal=each', CHORD + '?keys=8&mode=minor&moves=251&start=2']) for (const setup of [withPiano, undefined]) {
+        const p = await open(url, {width: 1280, height: 720, ...(setup ? {setup} : {})}); await p.state('wait'); const h = await p.evaluate(() => document.querySelector('#acts').getBoundingClientRect().bottom); ok('1280×720 一屏 ' + url, h <= 720, h);
+      }
+    },
     async 大屏() {
       for (const [w, h] of [[1920, 1080], [2560, 1440], [1280, 720]]) for (const [name, url, go] of [['音阶', SCALE, '#startPractice'], ['和弦', CHORD, '#startRound']]) {
         const p = await open(url, {width: w, height: h}); const home = await p.evaluate(() => document.querySelector('#options').getBoundingClientRect().bottom <= document.querySelector('#foot').getBoundingClientRect().top); await p.shot(`${name}-${w}-首页`); await p.click(go); await p.state('wait'); await p.waitForTimeout(200); await p.shot(`${name}-${w}`);

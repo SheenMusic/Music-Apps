@@ -297,11 +297,19 @@
   const judgeNow = (now = performance.now()) => run.tap ? ChordJudge.tap(run) : ChordJudge.judge({...run, now});
   function watch() { if (run?.state !== 'play') return; if (judgeNow().over) return finish(); later(watch, 200); }
   function played(midi, t, gap, how) {
-    if (!run || run.state === 'rest') return showDown();
+    if (!run) return showDown();
+    // 不停手接着弹下一遍：上一遍马上算完，这个音就是新的一遍的开头
+    const leads = () => run.chords[0].r.some(n => (n.midi - midi) % 12 === 0);
+    if (run.state === 'play' && run.ending && gap > 120 && leads() && judgeNow(t).complete) finish();
+    if (run?.state === 'rest') {
+      if (!run.then || gap <= 120) return showDown();
+      clearTimers(); run.then();
+      if (!leads()) return showDown();
+    }
     if (follow) { if (run.state !== 'wait') return showDown(); follow = false; }
     if (run.state === 'wait') {
       // 重弹时要从第一个和弦开始，免得上一遍没弹完的音被当成新的一遍
-      const first = run.chords[0], mine = first.r.some(n => (n.midi - midi) % 12 === 0);
+      const mine = leads();
       if (verdict && (!mine || gap < 300)) return showDown();
       go(t, [], how);
     }
@@ -337,7 +345,8 @@
 
   /* ---------- 一遍结束 ---------- */
   const firstMark = () => { const bad = verdict.items.findIndex(x => x.grade === 'bad'); return bad >= 0 ? Math.min(bad, run.chords.length - 1) : Math.max(0, verdict.items.findIndex(x => x.grade === 'fair')); };
-  function rest(then, ms = verdict?.fair ? READ : REST) { setState('rest'); $('acts').replaceChildren(leave()); later(then, ms); }
+  function rest(then, ms = verdict?.fair ? READ : REST, last) { setState('rest'); run.then = last ? null : then;      // last：练完了，后面是成绩页，不能跳过
+    $('acts').replaceChildren(leave()); later(then, ms); }
   function finish() {
     if (run?.state !== 'play') return;
     clearTimers();
@@ -392,11 +401,11 @@
     run.keys.forEach((pc, k) => { $('track').children[k].classList.remove('on'); if (k <= stopAt) mark(k, !wrong.includes(pc)); });
     run.helped ||= wrong.length > 0; drawBoard(verdict);
     if (!wrong.length && verdict.passed) { run.keys.forEach(pc => { if (!missed.has(pc)) remember(pc, -1); }); return complete(); }
-    if (!wrong.length) { say('time', '黄色太多，再来一圈'); lookAt(firstMark()); return rest(begin, REVIEW); }
+    if (!wrong.length) { say('time', '黄色太多，再来一圈'); lookAt(firstMark()); return rest(begin, REVIEW, true); }
     wrong.forEach(pc => { missed.add(pc); remember(pc, 1); });
     say('again', `${verdict.halted ? '断在这里' : '弹完了一圈'}，先补练 ${wrong.map(keyText).join('、')}`);
     lookAt(firstMark()); way = 'fix'; queue = wrong; total = wrong.length; count = 0; retry = false;
-    rest(begin, REVIEW);
+    rest(begin, REVIEW, true);
   }
   const followed = () => way === 'round' ? complete() : counted();
   // 练习时直接改速度，从头数遍数。老师布置的也可以先放慢，回到老师的速度才算达标
@@ -420,7 +429,7 @@
     const tick = fromTask && piano.on && reached && !slow;
     if (tick) K.task.markPassed();
     const title = slow ? `弹对了，再加快到 ♩ = ${wanted}` : goal === 'round' ? '一口气弹完，全部弹对' : all ? '熟练度已掌握' : '弹错的都练好了';
-    rest(() => { stop(); $('progress').replaceChildren(); results(title, tick); });
+    rest(() => { stop(); $('progress').replaceChildren(); results(title, tick); }, undefined, true);
   }
   $('startEach').addEventListener('click', () => { piano.connect(); start('each'); });
   $('startRound').addEventListener('click', () => { piano.connect(); start('round'); });

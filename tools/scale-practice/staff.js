@@ -13,8 +13,8 @@
     }
     return out;
   }
-  // 放得下时把谱子放大一点，最多大三成
-  const fit = (host, width, scale) => Math.max(scale, Math.min(scale * 1.3, (host.clientWidth - 8) / width));
+  // 放得下时把谱子放大一点，最多大三成；矮屏幕（1280 × 720）的大谱表不放大
+  const fit = (host, width, scale, tall) => tall && innerHeight < 800 ? scale * .88 : Math.max(scale, Math.min(scale * 1.3, (host.clientWidth - 8) / width));
   /* hands：{r: 音, l: 音}；marks：每只手每个音前的记号；size：一个八度几个音；bar：一小节几个音（0 不画小节线）
      grade(手, 第几个音)：弹完后的结果 {sign: 'dot' 准 / 'left' 早 / 'right' 晚 / 'cross' 弹错 / 'ring' 漏弹, level: good / fair / bad} */
   function draw(host, {hands, marks, key, size, bar = 0, grade}) {
@@ -87,7 +87,7 @@
     // 上下留好放箭头的位置，出结果时谱子不会跳
     const box = svg.getBBox(), width = x + 4, up = grade ? 4 : order.includes('r') ? 26 : 6, below = grade ? 6 : order.includes('l') ? 28 : 6;
     svg.setAttribute('viewBox', `0 ${box.y - up} ${width} ${box.height + up + below}`);
-    const zoom = fit(host, width, SCALE);
+    const zoom = fit(host, width, SCALE, order.length > 1);
     svg.setAttribute('width', width * zoom); svg.setAttribute('height', (box.height + up + below) * zoom);
     svg.removeAttribute('style');   // VexFlow 会写死画布高度
     svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '音阶五线谱和指法');

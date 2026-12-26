@@ -394,7 +394,14 @@
   function played(midi, t, gap, how) {
     drawKeysDown();
     pressed[midi] = t;
-    if (!run || run.state === 'rest') return;
+    if (!run) return;
+    // 不停手接着弹下一遍：上一遍马上算完，这个音就是新的一遍的开头
+    if (run.state === 'play' && run.ending && gap > 120 && judgeNow(t).complete) finish();
+    if (run?.state === 'rest') {
+      if (!run.then || gap <= 120) return;
+      clearTimers(); run.then();
+      if (midi % 12 !== run.hands[0][0] % 12) return;
+    }
     if (follow) { if (run.state !== 'wait') return; follow = false; }
     const tonic = midi % 12 === run.hands[0][0] % 12;
     if (run.state === 'wait') {
@@ -450,7 +457,8 @@
     verdict = judgeNow(); shift = verdict.shift; record(verdict);
     if (verdict.passed) pass(); else fail(run.combo);
   }
-  function rest(then) { setState('rest'); $('acts').replaceChildren(leave()); later(then, verdict?.fair ? READ : REST); }
+  // last：练完了，后面是成绩页，不能跳过
+  function rest(then, last) { setState('rest'); run.then = last ? null : then; $('acts').replaceChildren(leave()); later(then, verdict?.fair ? READ : REST); }
   function pass() {
     say([['good', '弹对了']]);
     if (mode === 'check' && !retry) {
@@ -543,7 +551,7 @@
     const tick = fromTask && piano.on && reached && !slow;
     if (tick) K.task.markPassed();
     const title = slow ? `弹对了，再加快到 ${beatSign()} = ${wanted}` : each ? practising.length < combos().length ? '弹错的都练好了' : '熟练度已掌握' : '抽查已通过';
-    rest(() => { stop(); $('progress').replaceChildren(); results(title, tick); });
+    rest(() => { stop(); $('progress').replaceChildren(); results(title, tick); }, true);
   }
   $('startPractice').addEventListener('click', () => { piano.connect(); startPractice(); });
   $('startCheck').addEventListener('click', () => { piano.connect(); startCheck(); });

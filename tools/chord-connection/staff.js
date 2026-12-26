@@ -81,7 +81,7 @@
     }
     if (grade) chords.forEach((_, i) => sign(i, grade(i)));
     const top = titles ? -10 : big ? 30 : 12, height = signY + 14 - top;
-    svg.setAttribute('viewBox', `0 ${top} ${x + 6} ${height}`); const zoom = titles ? scale : ScaleStaff.fit(host, x + 6, scale); svg.setAttribute('width', (x + 6) * zoom); svg.setAttribute('height', height * zoom);
+    svg.setAttribute('viewBox', `0 ${top} ${x + 6} ${height}`); const zoom = titles ? scale : ScaleStaff.fit(host, x + 6, scale, both); svg.setAttribute('width', (x + 6) * zoom); svg.setAttribute('height', height * zoom);
     svg.removeAttribute('style'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '和弦连接：' + chords.slice(0, 5).map(c => c.name).join('、'));
     return {
       sign,
