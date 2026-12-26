@@ -1,0 +1,71 @@
+/* Glass look, after iOS. Load after site-visual.css, with site-glass.js, and put class="glass-page" on <body>.
+   .glass        a card: clear fill, a bright rim that catches light at two corners, a soft inner glow
+   .button       becomes a glass capsule; .primary keeps the site colour with a little shine
+   The page behind stays plain: no coloured background (decided 2026-12-14).
+   /pay/ uses only the colours below and has its own layout. */
+:root{
+  --glass-fill:linear-gradient(145deg,rgb(255 255 255 / 62%),rgb(255 255 255 / 34%) 45%,rgb(255 255 255 / 50%));
+  --glass-button:linear-gradient(160deg,rgb(255 255 255 / 75%),rgb(255 255 255 / 38%));
+  --glass-rim:linear-gradient(145deg,#fff,rgb(255 255 255 / 25%) 32%,rgb(130 148 172 / 28%) 62%,#fff);
+  --glass-shade:inset 0 0 18px rgb(255 255 255 / 45%),0 18px 50px rgb(52 72 94 / 16%),0 2px 8px rgb(52 72 94 / 7%);
+  --glass-button-shade:inset 0 0 10px rgb(255 255 255 / 45%),0 4px 14px rgb(52 72 94 / 11%);
+  --glass-line:rgb(52 72 94 / 11%);
+  --glass-press:rgb(255 255 255 / 55%);
+  --glass-veil:rgb(226 232 239 / 32%);
+  --glass-spring:cubic-bezier(.2,1.25,.35,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --glass-fill:linear-gradient(145deg,rgb(255 255 255 / 13%),rgb(255 255 255 / 5%) 45%,rgb(255 255 255 / 9%));
+    --glass-button:linear-gradient(160deg,rgb(255 255 255 / 17%),rgb(255 255 255 / 7%));
+    --glass-rim:linear-gradient(145deg,rgb(255 255 255 / 62%),rgb(255 255 255 / 10%) 32%,rgb(255 255 255 / 6%) 62%,rgb(255 255 255 / 38%));
+    --glass-shade:inset 0 0 18px rgb(255 255 255 / 5%),0 18px 50px rgb(0 0 0 / 35%);
+    --glass-button-shade:inset 0 0 10px rgb(255 255 255 / 5%),0 4px 14px rgb(0 0 0 / 22%);
+    --glass-line:rgb(255 255 255 / 9%);
+    --glass-press:rgb(255 255 255 / 14%);
+    --glass-veil:rgb(14 18 24 / 38%);
+  }
+}
+
+/* Cards */
+.glass{position:relative;border-radius:28px;transform-origin:50% 0;background:var(--glass-fill);box-shadow:var(--glass-shade)}
+.glass::before,.glass-page .button::after{content:"";position:absolute;inset:0;padding:1.2px;border-radius:inherit;background:var(--glass-rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+
+/* Buttons. Pressed glass swells a little and lights up. */
+html[data-visual] .glass-page .button.button{position:relative;border:0;border-radius:999px;background:var(--glass-button);box-shadow:var(--glass-button-shade);color:var(--site-text);transition:filter .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+html[data-visual] .glass-page .button.button.primary{background:linear-gradient(160deg,color-mix(in srgb,var(--site-accent) 78%,#fff),var(--site-accent) 70%);box-shadow:0 6px 18px color-mix(in srgb,var(--site-accent) 26%,transparent);color:var(--site-on-accent)}
+.glass-page .button.primary::after{opacity:.55}
+html[data-visual] .glass-page .button.button[aria-pressed="true"]{background:var(--site-text);color:var(--site-bg)}
+@media (hover:hover){.glass-page .button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}}
+.glass-page .button:active:not(:disabled){transform:scale(1.045);filter:brightness(1.1)}
+
+/* Entrance: site-glass.js adds .is-waiting to cards and removes it when they scroll into view.
+   .glass-rise gives the same entrance to things that are not cards (videos, score previews). */
+:is(.glass,.glass-rise){transition:opacity .5s ease,transform .7s var(--glass-spring)}
+:is(.glass,.glass-rise).is-waiting{opacity:0;transform:translateY(34px) scale(.95)}
+.song-list.glass.is-waiting{transform:translateY(34px)}   /* Too tall to scale. */
+.glass>li{transition:opacity .45s ease,transform .6s var(--glass-spring);transition-delay:calc(var(--row,0) * 55ms + 90ms)}
+.glass.is-waiting>li{opacity:0;transform:translateY(14px)}
+
+/* Dialogs (free-score note, checkout): the page blurs, then the card springs up. Without @starting-style they simply appear. */
+html[data-visual] .glass-page dialog:is(.score-consent,.purchase-dialog){border:0;border-radius:30px;background:var(--glass-fill);box-shadow:var(--glass-shade),inset 0 0 0 1px rgb(255 255 255 / 22%);opacity:0;transform:translateY(28px) scale(.93);transition:opacity .3s ease,transform .48s var(--glass-spring),display .3s allow-discrete,overlay .3s allow-discrete}
+html[data-visual] .glass-page dialog:is(.score-consent,.purchase-dialog)[open]{opacity:1;transform:none}
+.glass-page dialog:is(.score-consent,.purchase-dialog)::backdrop{background:var(--glass-veil);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);opacity:0;transition:opacity .3s ease,display .3s allow-discrete,overlay .3s allow-discrete}
+.glass-page dialog:is(.score-consent,.purchase-dialog)[open]::backdrop{opacity:1}
+@starting-style{
+  html[data-visual] .glass-page dialog:is(.score-consent,.purchase-dialog)[open]{opacity:0;transform:translateY(28px) scale(.93)}
+  .glass-page dialog:is(.score-consent,.purchase-dialog)[open]::backdrop{opacity:0}
+}
+
+/* Menu drawer. The panel fades its colour, not its opacity, so the drawer can blur the page while it slides. */
+html .glass-page .menu-panel[data-site-navigation]{opacity:1;background:transparent;transition:background-color .24s ease,visibility 0s linear .24s}
+html .glass-page .menu-panel[data-site-navigation].is-open{background:var(--menu-backdrop);transition:background-color .24s ease,visibility 0s}
+.glass-page [data-site-navigation] .menu-inner{background:var(--glass-fill);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 1px 0 0 rgb(255 255 255 / 30%),-18px 0 50px rgb(20 30 42 / 14%)}
+
+@media (prefers-reduced-motion:reduce){
+  .glass,.glass-rise,.glass>li,html[data-visual] .glass-page .button.button,html[data-visual] .glass-page dialog:is(.score-consent,.purchase-dialog){transition:none}
+}
+/* For people who ask their phone for less transparency. */
+@media (prefers-reduced-transparency:reduce){
+  .glass,.glass-page [data-site-navigation] .menu-inner,html[data-visual] .glass-page dialog:is(.score-consent,.purchase-dialog){background:var(--site-panel)}
+}
