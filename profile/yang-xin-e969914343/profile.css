@@ -1,0 +1,75 @@
+/* 艺术履历页：一屏一个主题。颜色、字体、圆角都用 /assets/site-visual.css 的变量。 */
+body {
+  margin: 0;
+  background: var(--site-bg);
+  color: var(--site-text);
+  font: 17px/1.65 var(--site-font);
+}
+
+a { color: inherit; text-underline-offset: 4px; }
+
+.slide {
+  box-sizing: border-box;
+  padding: 56px 24px;
+  border-bottom: 1px solid var(--site-border);
+}
+.slide:last-child { border-bottom: 0; }
+.inner { width: 100%; max-width: 860px; margin: 0 auto; }
+
+h1 { margin: 0; font-size: 52px; line-height: 1.2; }
+h2 { margin: 0 0 24px; font-size: 30px; line-height: 1.3; }
+h3 { margin: 0; font-size: 18px; }
+.label, .note, .works p { margin: 0; color: var(--site-muted); }
+.note { margin-bottom: 24px; }
+.lead { margin: 8px 0 24px; font-size: 20px; }
+
+/* 封面 */
+.cover img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin-top: 32px;
+  border-radius: var(--site-radius-card);
+}
+
+/* 列表 */
+.facts, .list { margin: 0; padding-left: 1.2em; }
+.facts li { margin: 6px 0; }
+.list { font-size: 19px; }
+.list li { margin: 14px 0; }
+
+/* 左边时间，右边内容 */
+.rows { margin: 0; }
+.rows > div { padding: 14px 0; border-top: 1px solid var(--site-border); }
+.rows dt { color: var(--site-muted); font-variant-numeric: tabular-nums; }
+.rows dd { margin: 0; }
+.rows b, .rows span { display: block; }
+.rows span { color: var(--site-muted); }
+.numbers > div { display: flex; justify-content: space-between; align-items: baseline; }
+.numbers b { font-size: 26px; font-variant-numeric: tabular-nums; }
+
+/* 作品 */
+.works { display: grid; gap: 28px; }
+.works audio { display: block; width: 100%; margin-top: 10px; }
+
+.contact { margin: 32px 0 0; }
+
+/* 电脑和平板：每个主题占满一屏 */
+@media (min-width: 760px) {
+  .slide { display: flex; align-items: center; min-height: 100vh; padding: 36px 48px; }
+  .cover .inner { display: grid; grid-template-columns: 1fr 300px; gap: 56px; align-items: center; }
+  .cover img { margin-top: 0; }
+  h1 { font-size: 68px; }
+  h2 { font-size: 36px; }
+  .rows:not(.numbers) > div { display: grid; grid-template-columns: 190px 1fr; gap: 24px; }
+  .rows:not(.numbers) > div { padding: 7px 0; }
+  .works { grid-template-columns: 1fr 1fr; gap: 36px 40px; }
+}
+
+/* 打印或存成 PDF：一个主题一页 */
+@media print {
+  .slide { min-height: 0; break-after: page; border: 0; }
+  .slide:last-child { break-after: auto; }
+  audio { display: none !important; }
+}

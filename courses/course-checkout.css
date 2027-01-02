@@ -1,0 +1,60 @@
+/* Course checkout dialog (course-checkout.js). Same look as the score checkout in scores/scores.css. */
+[hidden]{display:none!important}
+.course-buy{margin-top:24px}
+/* Quiet booking / package link under each price: not every visitor is here to pay. */
+.lesson-action{margin:-12px 0 20px!important}
+.lesson-link{display:inline-flex;align-items:baseline;gap:6px;font-size:14px;color:var(--site-text);border-bottom:1px dashed var(--site-muted);padding-bottom:2px}
+.lesson-link:hover{border-bottom-style:solid}
+.course-buy-note{font-size:12px;line-height:1.8;color:var(--site-muted);margin:10px 0 0}
+.purchase-dialog .button{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:46px;padding:10px 24px;border:1px solid var(--site-border);border-radius:var(--site-radius-pill);background:transparent;font-size:13px;font-weight:500;line-height:1.5;text-align:center;cursor:pointer}
+.purchase-dialog .button:hover:not(:disabled){background:var(--site-soft)}
+.purchase-dialog .button.primary{color:var(--site-on-accent);background:var(--site-accent);border-color:var(--site-accent)}
+.purchase-dialog .button.primary:hover:not(:disabled){background:var(--site-text);color:var(--site-bg);border-color:var(--site-text)}
+.purchase-dialog{width:min(calc(100% - 32px),600px);max-height:85svh;overflow:auto;margin:auto;padding:26px;border:1px solid var(--site-border);border-radius:var(--site-radius-panel);background:var(--site-bg);color:var(--site-text)}
+.purchase-dialog::backdrop{background:rgb(0 0 0 / 38%)}
+.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dialog-heading h2{margin:0;font-size:22px;font-weight:500}
+.close-button{width:44px;height:44px;background:none;border:0;border-radius:50%;font-size:25px;line-height:1;cursor:pointer}
+.close-button:hover{background:var(--site-soft)}
+.purchase-summary{font-size:17px;font-weight:500;line-height:1.8;margin:20px 0}
+.checkout-label{display:block;font-size:12px;color:var(--site-muted);margin:22px 0 10px}
+.payment-methods{display:flex;flex-wrap:wrap;gap:10px}
+.payment-method{min-height:40px;font-size:12px;padding:8px 20px}
+html[data-visual] .payment-method.payment-method[aria-pressed="true"]{border-color:var(--site-text);background:var(--site-text);color:var(--site-bg);font-weight:700}.payment-method[aria-pressed="true"]::before{content:"✓ "}
+.checkout-field{margin:22px 0}
+.checkout-field label{display:block;font-size:12px;color:var(--site-muted);margin-bottom:10px}
+.checkout-field :is(input,select){width:100%;min-width:0;border:1px solid var(--site-border);border-radius:var(--site-radius-control);padding:11px 14px;background:var(--site-bg);font:inherit;font-size:16px;font-weight:400;color:var(--site-text)}
+.checkout-field-note{font-size:12px;line-height:1.8;color:var(--site-muted);margin:8px 0 0}
+.checkout-terms{max-height:220px;overflow:auto;margin:20px 0 0;padding:16px 18px;border:1px solid var(--site-border);border-radius:var(--site-radius-control);overscroll-behavior:contain}
+.checkout-terms h3{font-size:13px;font-weight:500;margin:18px 0 8px}
+.checkout-terms h3:first-child{margin-top:0}
+.checkout-terms p{font-size:13px;font-weight:300;line-height:1.9;margin:0 0 12px}
+.checkout-terms p:last-child{margin-bottom:0}
+.checkout-terms a{text-decoration:underline;text-underline-offset:3px}
+.checkout-terms-hint{font-size:12px;color:var(--site-muted);margin:8px 0 0}
+.consent-check{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;font-size:13px;line-height:1.8;cursor:pointer}
+.consent-check input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--site-accent)}
+.consent-check input:disabled+span{color:var(--site-muted)}
+.checkout-error{font-size:12px;line-height:1.9;color:var(--site-error)}
+#toPayment{margin-top:24px}
+#toPayment:disabled{opacity:.4;cursor:not-allowed}
+.checkout-received{margin:8px 0 0;padding:14px 16px;border-radius:var(--site-radius-control);background:var(--site-soft);font-size:13px;line-height:1.8}
+.checkout-not-recorded{margin:8px 0 0;padding:14px 16px;border-radius:var(--site-radius-control);background:var(--site-error-bg);border:1px solid var(--site-error-border);font-size:13px;line-height:1.8}
+.checkout-not-recorded a{text-decoration:underline;text-underline-offset:3px}
+.checkout-cny-note{margin:12px 0 0;font-size:13px;line-height:1.8;font-weight:600}
+.payment-qr{width:min(100%,240px);aspect-ratio:1;margin:24px auto 18px;padding:10px;border-radius:var(--site-radius-card);background:#fff;display:grid;place-items:center}
+.payment-qr img{width:100%;height:100%;object-fit:contain}
+.payment-hint{font-size:12px;line-height:1.9;color:var(--site-muted);text-align:center}
+.checkout-pay-actions{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px 0 18px}
+.save-qr{display:block;width:fit-content;margin:16px auto 22px;font-size:12px;line-height:1.8;color:var(--site-muted);text-decoration:underline;text-underline-offset:4px}
+.wechat-contact{display:grid;justify-items:center;gap:12px;margin:4px 0 22px;padding:18px 16px;border:1px solid var(--site-line,rgba(127,127,127,.25));border-radius:var(--site-radius-card);text-align:center}
+.wechat-contact[hidden]{display:none}
+.wechat-contact .checkout-label{margin:0}
+.wechat-id{display:flex;align-items:center;gap:12px;margin:0;font-size:15px}
+.wechat-id b{user-select:all;-webkit-user-select:all}
+.wechat-qr{width:160px;height:160px;border-radius:8px;background:#fff}
+.wechat-contact .payment-hint{margin:0}
+.detail-note{font-size:12px;line-height:1.9;color:var(--site-muted)}
+.detail-note a{text-decoration:underline;text-underline-offset:3px}
+.text-button{background:none;border:0;padding:8px 0;font-size:13px;color:var(--site-muted);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(max-width:860px),(hover:none){.purchase-dialog{inset-block:var(--checkout-top,0px) auto;margin-block:16px;max-height:calc(var(--checkout-height,100dvh) - 32px)}}

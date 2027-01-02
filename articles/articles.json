@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "about",
+    "title": "关于我",
+    "date": "2026-10-04",
+    "description": "关于音乐，也关于音乐以外的一些事情。",
+    "translations": {
+      "en": {
+        "title": "About",
+        "documentTitle": "About | Sheen Yang",
+        "description": "A musician and educator exploring how we learn, understand, and make music."
+      },
+      "ja": {
+        "title": "プロフィール",
+        "documentTitle": "プロフィール | Sheen Yang",
+        "description": "音楽のこと、そして音楽以外のことも少し。"
+      }
+    }
+  },
+  {
+    "slug": "how-i-make-dynamic-scores",
+    "title": "我的“动态谱”制作方法分享",
+    "date": "2026-12-27",
+    "description": "从素材准备到素材合成，我用 AI 辅助制作动态谱视频的真实流程。",
+    "layout": "serif",
+    "translations": {
+      "en": {
+        "title": "How I Make My Animated Score Videos",
+        "documentTitle": "How I Make My Animated Score Videos | Sheen Yang",
+        "description": "How I use AI to turn a piano performance into an animated score video, from preparing the files to the final render."
+      }
+    }
+  }
+]

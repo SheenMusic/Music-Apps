@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>和弦陨石｜和弦记号用法</title>
+<meta name="theme-color" content="#0a1030">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/logo/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="和弦陨石">
+<meta property="og:description" content="看记号，弹和弦，击落陨石。">
+<meta property="og:image" content="https://sheenyang.com/assets/logo/share-card.png">
+<meta name="robots" content="noindex">
+<style>
+/* 升降号用的音乐字体：Noto Music 只取 ♭ ♮ ♯ 𝄪 𝄫（SIL OFL，见 LICENSE-NotoMusic.txt） */
+@font-face { font-family: "Noto Music"; src: url(music-accidentals.woff2) format("woff2"); font-display: swap; }
+:root { --night: #0a1030; --deep: #141d4d; --line: #3b4a8c; --text: #f3f5ff; --soft: #b4bee8; --fire: #ff5f7e; --gold: #ffe08a; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--night); color: var(--text); overscroll-behavior: none; }
+body { font: 16px/1.6 -apple-system, 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.game { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.hud { position: absolute; top: 0; left: 0; right: 0; z-index: 1; display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 6px 0 18px; background: linear-gradient(rgba(2,3,12,.7), rgba(2,3,12,0)); font-variant-numeric: tabular-nums; pointer-events: none; }
+.hud button { pointer-events: auto; }
+.hud span { flex: 1; font-size: 13px; color: rgba(230,236,255,.6); white-space: nowrap; letter-spacing: .04em; }
+.hud b { font-size: 20px; font-weight: 600; color: #f3f5ff; margin-right: 3px; }
+.lives { color: #F09595 !important; font-size: 18px !important; letter-spacing: 2px; }
+.midi-on { flex: none !important; color: #74e6c6 !important; font-weight: 600; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; font-weight: 800; }
+.field { position: relative; flex: 1; min-height: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.msg { position: absolute; left: 16px; right: 16px; top: 50px; margin: 0; text-align: center; font-size: 14px; font-weight: 500; letter-spacing: .03em; color: rgba(240,244,255,.92); pointer-events: none; text-shadow: 0 1px 8px #000; }
+.row { position: absolute; left: 0; right: 0; bottom: 6px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 14px; }
+.fire { width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2a2f4a, #0c0f1e 70%); color: #FAC775; font-weight: 600; font-size: 16px; letter-spacing: .1em; border: 1.5px solid rgba(250,199,117,.75); box-shadow: 0 0 18px rgba(239,159,39,.25), inset 0 1px 0 rgba(255,255,255,.12); }
+.fire:active { transform: scale(.95); box-shadow: 0 0 28px rgba(239,159,39,.5); }
+.side { justify-self: start; min-height: 40px; padding: 0 16px; border-radius: 20px; background: rgba(12,15,30,.75); border: 1px solid rgba(255,255,255,.14); color: rgba(240,244,255,.8); font-size: 14px; }
+.left { justify-self: start; display: grid; justify-items: start; gap: 2px; }
+.picked { font-size: 12px; color: rgba(230,236,255,.5); padding-left: 6px; }
+.ammo { justify-self: end; display: grid; gap: 6px; }
+.ammo button { min-height: 34px; min-width: 88px; padding: 0 12px; border-radius: 17px; font-size: 13px; font-weight: 500; letter-spacing: .04em; background: rgba(12,15,30,.75); border: 1px solid rgba(255,255,255,.14); }
+.freeze { color: #B5D4F4; }
+.bomb { color: #FAC775; }
+.freeze:not(.empty) { border-color: rgba(181,212,244,.7); box-shadow: 0 0 12px rgba(133,183,235,.3); }
+.bomb:not(.empty) { border-color: rgba(250,199,117,.7); box-shadow: 0 0 12px rgba(239,159,39,.3); }
+.ammo button.empty { opacity: .45; }
+.combo { position: absolute; left: 16px; right: 16px; top: 72px; margin: 0; text-align: center; font-size: 12px; color: rgba(181,212,244,.85); letter-spacing: .04em; pointer-events: none; text-shadow: 0 1px 6px #000; }
+.keys { position: relative; display: flex; flex: none; height: clamp(70px, 15vh, 134px); height: clamp(70px, 15dvh, 134px); padding: 0 2px 4px; background: #060a20; touch-action: none; }
+.key { padding: 0; touch-action: none; }
+.key.white { flex: 1; margin: 0 1px; background: #f4f5fb; border-radius: 0 0 7px 7px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; color: #6a7399; font-size: 13px; }
+.key.black { position: absolute; top: 0; height: 60%; background: #1a2044; border: 1px solid #060a20; border-top: 0; border-radius: 0 0 5px 5px; }
+.key.on { background: var(--fire); color: #2a0512; }
+.panel { position: absolute; inset: 0; z-index: 2; display: flex; overflow-y: auto; padding: 20px 16px; background: rgba(8, 13, 42, .9); }
+.panel-in { margin: auto; width: min(100%, 420px); text-align: center; }
+h1 { font-size: 42px; line-height: 1.1; margin: 0 0 6px; }
+h2 { font-size: 30px; margin: 0 0 10px; }
+.tag { display: inline-block; margin-bottom: 14px; padding: 2px 10px; border-radius: 10px; background: var(--deep); color: var(--soft); font-size: 13px; }
+.rules { text-align: left; color: var(--soft); font-size: 15px; margin: 0 0 16px; padding-left: 1.2em; }
+.rules li { margin-bottom: 6px; }
+.rules b { color: var(--text); }
+.midi { margin: 0 0 14px; font-size: 14px; color: var(--soft); text-align: left; }
+.link { color: var(--text); text-decoration: underline; padding: 0; min-height: 36px; }
+.label { margin: 0 0 6px; text-align: left; font-size: 14px; font-weight: 700; }
+.starts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
+.starts button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; }
+.starts button[aria-pressed=true] { background: var(--text); color: #0b1233; font-weight: 700; }
+.logo { display: block; margin: 0 auto 8px; }
+.credit { margin: 14px 0 0; color: #8e9ad0; font-size: 12px; line-height: 1.6; }
+.go { width: 100%; min-height: 54px; border-radius: 27px; background: var(--fire); color: #2a0512; font-size: 19px; font-weight: 800; }
+.record { display: inline-block; margin: 0 0 10px; padding: 6px 18px; border-radius: 20px; background: var(--gold); color: #412402; font-size: 20px; font-weight: 800; animation: pop .5s 2; }
+@keyframes pop { 40% { transform: scale(1.3); } }
+.big { font-size: 56px; font-weight: 800; line-height: 1; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.soft { color: var(--soft); font-size: 14px; margin: 6px 0 14px; }
+.missed { list-style: none; margin: 0 0 14px; padding: 0; text-align: left; }
+.missed li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 12px; border-bottom: 1px solid #2a3670; }
+.missed b { font-family: Georgia, serif; font-weight: 500; font-size: 18px; }
+.missed span { color: var(--soft); }
+.podium { list-style: none; margin: 0 0 14px; padding: 0; text-align: left; }
+.podium li { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid #2a3670; font-variant-numeric: tabular-nums; }
+.podium span { width: 3.5em; color: var(--soft); font-size: 14px; }
+.podium b { flex: 1; font-size: 20px; }
+.podium small { color: var(--soft); }
+.podium .new { background: rgba(255, 224, 138, .14); border-radius: 8px; }
+.podium .new b { color: var(--gold); }
+.wide { width: min(100%, 640px); }
+.bar { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.bar h2 { margin: 0; }
+.link { display: inline-block; margin-top: 8px; }
+.ghost { min-height: 46px; padding: 0 16px; border-radius: 23px; border: 1px solid var(--line); background: var(--deep); font-size: 15px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.chapter { margin: 0 0 12px; text-align: left; }
+.chapter h3 { margin: 0 0 6px; font-size: 15px; color: var(--soft); }
+.levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.levels button { min-height: 58px; border-radius: 12px; border: 1px solid var(--line); background: var(--deep); line-height: 1.2; }
+.levels button b { display: block; font-size: 15px; }
+.levels button small { color: var(--gold); font-size: 12px; letter-spacing: 1px; }
+.levels button.boss { border-color: #ff9f7a; }
+.levels button:disabled { opacity: .35; cursor: default; }
+.stars { font-size: 44px; color: var(--gold); letter-spacing: 6px; margin: 0; }
+.newcards { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 14px; }
+.newcards span { padding: 3px 10px; border-radius: 12px; background: rgba(255,224,138,.15); color: var(--gold); font-family: Edwin, Georgia, serif; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; }
+.tabs button { flex: none; min-height: 38px; padding: 0 12px; border-radius: 19px; border: 1px solid var(--line); font-size: 14px; }
+.tabs button[aria-pressed=true] { background: var(--text); color: #0b1233; font-weight: 700; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.cardbtn { padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--deep); text-align: center; }
+.cardbtn b { display: block; font-family: Edwin, 'Century Schoolbook', Georgia, serif; font-size: 22px; }
+.cardbtn.empty { opacity: .45; }
+.cardbtn.full { border: 2px solid var(--gold); background: #2b2a4d; }
+.dots { display: flex; justify-content: center; gap: 3px; margin: 6px 0 2px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a4370; }
+.dots i.on { background: var(--gold); }
+.cardbtn small { color: var(--soft); font-size: 12px; }
+.modal { background: rgba(8, 13, 42, .96); z-index: 3; }
+.card-big { font-family: Edwin, 'Century Schoolbook', Georgia, serif; font-size: 48px; margin: 0; }
+.roots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.roots span { padding: 6px 0; border-radius: 8px; background: #2a3166; color: #6f79a8; font-family: Edwin, Georgia, serif; }
+.roots span.on { background: var(--gold); color: #412402; font-weight: 700; }
+@media (max-height: 480px) { .hud { height: 40px; } .fire { width: 58px; height: 58px; font-size: 16px; } .msg { bottom: 96px; } .combo { bottom: 74px; } .ammo button { min-height: 28px; min-width: 80px; } .keys { height: 68px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<!-- data-audio：钢琴采样所在的文件夹（全站共用） -->
+<body data-audio="../../audio_pn/">
+<div class="game">
+  <header class="hud">
+    <span><b id="score">0</b><small id="scoreUnit">个</small></span>
+    <span id="levelText">第 1 波</span>
+    <span class="lives" id="lives" aria-label="剩余生命">♥♥♥</span>
+    <span class="midi-on" id="midiHud" hidden>电钢琴已连接</span>
+    <button class="icon" id="pauseBtn" type="button" aria-label="暂停">II</button>
+  </header>
+  <main class="field" id="field">
+    <canvas id="c" aria-label="陨石区"></canvas>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="combo" id="comboText"></p>
+    <div class="row">
+      <div class="left"><button class="side" id="clear" type="button">清空</button><span class="picked" id="picked">已选 0 音</span></div>
+      <button class="fire" id="fire" type="button">发射</button>
+      <div class="ammo"><button class="freeze empty" id="freezeBtn" type="button">冻结 ×0</button><button class="bomb empty" id="bombBtn" type="button">清屏 ×0</button></div>
+    </div>
+  </main>
+  <div class="keys" id="keys" role="group" aria-label="钢琴键盘"></div>
+
+  <section class="panel" id="home">
+    <div class="panel-in">
+      <img class="logo" src="/assets/logo/sheen-logo-white.svg" alt="Sheen Yang" width="48" height="48">
+      <h1>和弦陨石</h1>
+      <ul class="rules">
+        <li>写着<b>和弦记号的陨石</b>会从天上掉下来。在琴键上选出它的音，按<b>「发射」</b>击落。可以省略的音选不选都算对，不分原位和转位。</li>
+        <li>陨石一波一波地来，每波换一类新和弦登场。</li>
+        <li>连中 5 颗得一发<b>冻结弹</b>（陨石停 1 秒），连中 15 颗得一发<b>清屏弹</b>（炸掉全部陨石）。都攒在琴键右上方，自己决定什么时候用（电脑也可以按 F、B 键；电钢琴踩左踏板放冻结弹）。打空或漏掉一颗，连击清零。</li>
+        <li>陨石落地扣一条命，三条命用完就结束。</li>
+        <li>每第 3 波是<b>陨石雨</b>，学过的全部混合。撑过去回一条命。</li>
+      </ul>
+      <p class="label">从哪里开始</p>
+      <div class="starts" id="starts"></div>
+      <div class="midi" id="midiBox" hidden><span id="midiText"></span> <button class="link" id="midiBtn" type="button">连接电钢琴</button></div>
+      <button class="go" id="go" type="button">开始</button>
+      <p class="soft" id="best"></p>
+      <p class="credit">程序设计与开发：Sheen 杨鑫<br>© 2026 Sheen 杨鑫 版权所有<br>钢琴采样：Salamander Grand Piano · Alexander Holm · CC BY 3.0<br>iPhone 没有声音时，请关闭静音模式</p>
+    </div>
+  </section>
+  <section class="panel" id="paused" hidden>
+    <div class="panel-in"><h2>已暂停</h2><button class="go" id="resume" type="button">继续</button><button class="link" id="quit" type="button">回到开始</button></div>
+  </section>
+  <section class="panel" id="over" hidden>
+    <div class="panel-in">
+      <p class="record" id="recordBadge" hidden>新纪录！</p>
+      <h2>陨石落地了</h2>
+      <p class="big" id="final">0</p>
+      <p class="soft" id="overInfo"></p>
+      <div id="missedBox" hidden><p class="label">刚才漏掉的和弦（括号里的音可以省略）</p><ul class="missed" id="missed"></ul></div>
+      <ol class="podium" id="podium"></ol>
+      <button class="go" id="again" type="button">再来一局</button>
+      <button class="link" id="overMap" type="button">回到开始</button>
+    </div>
+  </section>
+</div>
+<script src="../chord-bubble/chords.js?v=20261227a"></script>
+<script src="meteor.js?v=20261227b"></script>
+</body>
+</html>
